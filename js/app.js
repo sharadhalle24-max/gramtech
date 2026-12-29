@@ -277,9 +277,17 @@
     const profile = A.state.profile;
     if (profile) {
       const name = profile.display_name || profile.email || 'Officer';
-      const roleLabel = profile.role === 'admin' ? 'ADMIN' : profile.role === 'operator' ? 'OPERATOR' : 'READ-ONLY';
-      if ($('operatorName')) $('operatorName').textContent = name;
-      if ($('operatorRole')) $('operatorRole').textContent = `${profile.email} · ${roleLabel}`;
+      const roleLabel = profile.role === 'admin' ? 'ADMIN' : profile.role === 'operator' ? 'OPERATOR' : 'VIEWER';
+      const nameEl = $('operatorName');
+      const roleEl = $('operatorRole');
+      const badgeEl = $('operatorBadge');
+      if (nameEl) { nameEl.textContent = name; nameEl.title = name; }
+      if (roleEl) { roleEl.textContent = profile.email || ''; roleEl.title = profile.email || ''; }
+      if (badgeEl) {
+        badgeEl.textContent = roleLabel;
+        badgeEl.className = `operator-role-badge role-${profile.role || 'viewer'}`;
+        badgeEl.hidden = false;
+      }
       if ($('operatorAvatar')) $('operatorAvatar').textContent = name.slice(0, 2).toUpperCase();
     }
     applyRoleUI();
