@@ -24,9 +24,14 @@
   --font: "Segoe UI", "Nirmala UI", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   background: var(--bg);
@@ -51,12 +56,14 @@ html, body {
   gap: 12px;
   padding: 10px 4px 14px;
 }
+
 .bf-brand {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
+
 .bf-brand img {
   width: 54px;
   height: auto;
@@ -67,8 +74,19 @@ html, body {
   padding: 4px;
   flex-shrink: 0;
 }
-.bf-brand-mr { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.25; }
-.bf-brand-en { font-size: 11px; color: var(--muted); }
+
+.bf-brand-mr {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.bf-brand-en {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .bf-staff-link {
   font-size: 11.5px;
   font-weight: 600;
@@ -80,7 +98,11 @@ html, body {
   background: var(--surface);
   white-space: nowrap;
 }
-.bf-staff-link:hover { border-color: var(--accent); color: var(--accent); }
+
+.bf-staff-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 /* Progress */
 .bf-progress-wrap {
@@ -89,7 +111,11 @@ html, body {
   gap: 10px;
   margin-bottom: 12px;
 }
-.bf-progress-wrap[hidden] { display: none; }
+
+.bf-progress-wrap[hidden] {
+  display: none;
+}
+
 .bf-progress-track {
   flex: 1;
   height: 6px;
@@ -97,6 +123,7 @@ html, body {
   border-radius: 999px;
   overflow: hidden;
 }
+
 .bf-progress-bar {
   height: 100%;
   width: 0%;
@@ -104,6 +131,7 @@ html, body {
   border-radius: 999px;
   transition: width 220ms ease;
 }
+
 .bf-progress-text {
   font-size: 11.5px;
   font-weight: 600;
@@ -120,15 +148,21 @@ html, body {
   box-shadow: 0 6px 24px rgba(28, 29, 33, 0.045);
 }
 
-.bf-step[hidden], form[hidden] { display: none !important; }
+.bf-step[hidden],
+form[hidden] {
+  display: none !important;
+}
 
-.bf-intro h1, .bf-review-head h2 {
+.bf-intro h1,
+.bf-review-head h2 {
   margin: 0;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.3;
 }
-.bf-intro p, .bf-review-head p {
+
+.bf-intro p,
+.bf-review-head p {
   margin: 5px 0 0;
   font-size: 12.5px;
   color: var(--muted);
@@ -140,6 +174,7 @@ html, body {
   gap: 12px;
   margin-top: 18px;
 }
+
 .bf-choice {
   display: flex;
   flex-direction: column;
@@ -154,12 +189,18 @@ html, body {
   font-family: inherit;
   transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
 }
-.bf-choice:hover, .bf-choice:focus-visible {
+
+.bf-choice:hover,
+.bf-choice:focus-visible {
   border-color: var(--accent);
   background: var(--accent-soft);
   outline: none;
 }
-.bf-choice:active { transform: scale(0.99); }
+
+.bf-choice:active {
+  transform: scale(0.99);
+}
+
 .bf-choice-badge {
   font-size: 10.5px;
   font-weight: 700;
@@ -169,13 +210,22 @@ html, body {
   color: #2266cf;
   border: 1px solid #c5dcfb;
 }
+
 .bf-choice-badge.is-alt {
   background: #fff2e8;
   color: var(--accent);
   border-color: #fbd0b3;
 }
-.bf-choice strong { font-size: 15.5px; color: var(--text); }
-.bf-choice span { font-size: 12px; color: var(--muted); }
+
+.bf-choice strong {
+  font-size: 15.5px;
+  color: var(--text);
+}
+
+.bf-choice span {
+  font-size: 12px;
+  color: var(--muted);
+}
 
 .bf-note-box {
   margin-top: 16px;
@@ -187,7 +237,11 @@ html, body {
   font-size: 12px;
   line-height: 1.45;
 }
-.bf-note-box span { font-size: 11px; opacity: 0.9; }
+
+.bf-note-box span {
+  font-size: 11px;
+  opacity: 0.9;
+}
 
 /* Questions */
 .bf-step-body {
@@ -195,15 +249,18 @@ html, body {
   flex-direction: column;
   gap: 15px;
 }
+
 .bf-q-head {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
+
 .bf-q-head h2 {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
 }
+
 .bf-q-head p {
   margin: 2px 0 0;
   font-size: 12px;
@@ -215,15 +272,28 @@ html, body {
   flex-direction: column;
   gap: 6px;
 }
+
 .bf-label {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
 }
-.bf-label .mr { font-size: 13.5px; font-weight: 600; color: var(--text); }
-.bf-label .en { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-.bf-field input, .bf-field select, .bf-field textarea {
+.bf-label .mr {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bf-label .en {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.bf-field input,
+.bf-field select,
+.bf-field textarea {
   width: 100%;
   height: 46px;
   padding: 0 13px;
@@ -232,14 +302,18 @@ html, body {
   background: #fff;
   color: var(--text);
   font-family: inherit;
-  font-size: 16px; /* Prevents iOS/Android auto-zoom */
+  font-size: 16px;
+  /* Prevents iOS/Android auto-zoom */
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
-.bf-field input:focus, .bf-field select:focus {
+
+.bf-field input:focus,
+.bf-field select:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(244, 108, 28, 0.14);
 }
+
 .bf-row-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -252,6 +326,7 @@ html, body {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+
 .bf-pill {
   padding: 11px 8px;
   border: 1.5px solid var(--border-strong);
@@ -265,13 +340,24 @@ html, body {
   text-align: center;
   line-height: 1.25;
 }
-.bf-pill small { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+.bf-pill small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
 .bf-pill.active {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
 }
-.bf-pill.active small { color: var(--accent); }
+
+.bf-pill.active small {
+  color: var(--accent);
+}
 
 .bf-hint-bar {
   font-size: 11.5px;
@@ -292,7 +378,10 @@ html, body {
   font-size: 12.5px;
   font-weight: 500;
 }
-.bf-error[hidden] { display: none; }
+
+.bf-error[hidden] {
+  display: none;
+}
 
 .bf-summary-list {
   display: flex;
@@ -300,12 +389,14 @@ html, body {
   gap: 10px;
   margin-top: 14px;
 }
+
 .bf-summary-group {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface-alt);
   overflow: hidden;
 }
+
 .bf-summary-head {
   display: flex;
   align-items: center;
@@ -318,6 +409,7 @@ html, body {
   font-weight: 700;
   color: var(--text);
 }
+
 .bf-fix-btn {
   border: 1px solid var(--border-strong);
   background: #fff;
@@ -329,7 +421,12 @@ html, body {
   border-radius: 7px;
   cursor: pointer;
 }
-.bf-fix-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+.bf-fix-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
 .bf-summary-row {
   display: flex;
   justify-content: space-between;
@@ -338,9 +435,21 @@ html, body {
   border-bottom: 1px dashed var(--border);
   font-size: 13px;
 }
-.bf-summary-row:last-child { border-bottom: 0; }
-.bf-summary-row span { color: var(--muted); font-size: 12px; }
-.bf-summary-row strong { color: var(--text); text-align: right; word-break: break-word; }
+
+.bf-summary-row:last-child {
+  border-bottom: 0;
+}
+
+.bf-summary-row span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bf-summary-row strong {
+  color: var(--text);
+  text-align: right;
+  word-break: break-word;
+}
 
 .bf-confirm-box {
   display: flex;
@@ -356,7 +465,11 @@ html, body {
   line-height: 1.45;
   cursor: pointer;
 }
-.bf-confirm-box[hidden] { display: none; }
+
+.bf-confirm-box[hidden] {
+  display: none;
+}
+
 .bf-confirm-box input {
   width: 20px;
   height: 20px;
@@ -365,6 +478,7 @@ html, body {
   flex-shrink: 0;
   cursor: pointer;
 }
+
 .bf-confirm-box small {
   display: block;
   font-size: 11px;
@@ -381,10 +495,14 @@ html, body {
   color: var(--ok-text);
   font-size: 13px;
 }
-.bf-saved-banner[hidden] { display: none; }
+
+.bf-saved-banner[hidden] {
+  display: none;
+}
 
 /* Navigation Buttons */
-.bf-nav, .bf-review-actions {
+.bf-nav,
+.bf-review-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -394,6 +512,7 @@ html, body {
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
 }
+
 .bf-btn {
   display: inline-flex;
   align-items: center;
@@ -409,19 +528,32 @@ html, body {
   cursor: pointer;
   white-space: nowrap;
 }
+
 .bf-btn-primary {
   background: var(--accent);
   color: #fff;
   box-shadow: 0 5px 14px rgba(244, 108, 28, 0.24);
 }
-.bf-btn-primary:hover { background: var(--accent-hover); }
-.bf-btn-primary:disabled { opacity: 0.65; cursor: wait; }
+
+.bf-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.bf-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .bf-btn-ghost {
   background: #fff;
   color: var(--text);
   border-color: var(--border-strong);
 }
-.bf-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.bf-btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
 /* ============================================================
    Official Printable A4 Marathi Form (exact GP Loni template!)
@@ -432,7 +564,10 @@ html, body {
   padding: 0 12px;
   overflow-x: auto;
 }
-.bf-preview-wrap[hidden] { display: none !important; }
+
+.bf-preview-wrap[hidden] {
+  display: none !important;
+}
 
 .a4-sheet {
   background: #ffffff;
@@ -447,6 +582,7 @@ html, body {
   line-height: 1.6;
   position: relative;
 }
+
 .a4-ref {
   position: absolute;
   top: 8mm;
@@ -455,27 +591,33 @@ html, body {
   color: #444;
   font-weight: 600;
 }
+
 .a4-date {
   text-align: right;
   font-weight: 700;
   margin-bottom: 10px;
   font-size: 14.5px;
 }
+
 .a4-to {
   margin-bottom: 10px;
 }
+
 .a4-to .indent {
   padding-left: 34px;
 }
+
 .a4-subject {
   margin: 12px 0 14px;
   padding-left: 34px;
   font-weight: 700;
 }
+
 .a4-body {
   margin: 0 0 12px;
   text-align: justify;
 }
+
 .a4-blank {
   display: inline-block;
   min-width: 160px;
@@ -484,30 +626,46 @@ html, body {
   font-weight: 700;
   text-align: center;
 }
+
 .a4-sec-title {
   margin: 14px 0 6px;
   font-weight: 700;
   font-size: 14.5px;
 }
+
 .a4-table {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 12px;
   font-size: 13.5px;
 }
-.a4-table th, .a4-table td {
+
+.a4-table th,
+.a4-table td {
   border: 1.2px solid #000;
   padding: 6px 9px;
   vertical-align: middle;
 }
+
 .a4-table th {
   text-align: left;
   font-weight: 700;
   background: #f5f5f5;
 }
-.a4-table .col-sr { width: 42px; text-align: center; }
-.a4-table .col-lbl { width: 220px; font-weight: 600; }
-.a4-val { font-weight: 700; }
+
+.a4-table .col-sr {
+  width: 42px;
+  text-align: center;
+}
+
+.a4-table .col-lbl {
+  width: 220px;
+  font-weight: 600;
+}
+
+.a4-val {
+  font-weight: 700;
+}
 
 /* Digit Boxes Table (Official Form 2 — Add Baby Name) */
 .a4-digit-table {
@@ -516,30 +674,44 @@ html, body {
   margin: 12px 0 10px;
   font-size: 13px;
 }
+
 .a4-digit-table td {
   border: 1.2px solid #000;
   padding: 5px 6px;
   vertical-align: middle;
 }
+
 .a4-digit-table .lbl-main {
   width: 98px;
   font-weight: 700;
   text-align: center;
 }
+
 .a4-digit-table .lbl-sub {
   width: 88px;
   font-size: 12px;
   text-align: center;
   font-weight: 600;
 }
+
 .digit-grid {
   display: grid;
   gap: 0;
   padding: 0 !important;
 }
-.digit-grid-8 { grid-template-columns: repeat(8, 1fr); }
-.digit-grid-12 { grid-template-columns: repeat(12, 1fr); }
-.digit-grid-10 { grid-template-columns: repeat(10, 1fr); }
+
+.digit-grid-8 {
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.digit-grid-12 {
+  grid-template-columns: repeat(12, 1fr);
+}
+
+.digit-grid-10 {
+  grid-template-columns: repeat(10, 1fr);
+}
+
 .digit-cell {
   border-right: 1px solid #000;
   height: 28px;
@@ -549,13 +721,17 @@ html, body {
   font-size: 14px;
   font-family: ui-monospace, Consolas, monospace;
 }
-.digit-cell:last-child { border-right: 0; }
+
+.digit-cell:last-child {
+  border-right: 0;
+}
 
 .a4-tip {
   font-size: 12px;
   margin-top: 10px;
   line-height: 1.5;
 }
+
 .a4-signs {
   display: flex;
   justify-content: space-between;
@@ -564,21 +740,55 @@ html, body {
   font-weight: 700;
   font-size: 14px;
 }
-.a4-sign-box { text-align: center; min-width: 160px; }
-.a4-sign-sub { font-size: 12px; font-weight: 600; margin-top: 2px; }
+
+.a4-sign-box {
+  text-align: center;
+  min-width: 160px;
+}
+
+.a4-sign-sub {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+}
 
 @media (max-width: 520px) {
-  .bf-row-2 { grid-template-columns: 1fr; }
-  .bf-pills { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .bf-btn { flex: 1; font-size: 13px; padding: 0 12px; }
-  .a4-sheet { width: 720px; padding: 10mm; }
+  .bf-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .bf-pills {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .bf-btn {
+    flex: 1;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+
+  .a4-sheet {
+    width: 720px;
+    padding: 10mm;
+  }
 }
 
 /* Crisp Official A4 Print */
-@page { size: A4 portrait; margin: 10mm; }
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
 @media print {
-  body { background: #fff !important; }
-  .no-print { display: none !important; }
+  body {
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
   .bf-preview-wrap {
     display: block !important;
     max-width: none !important;
@@ -586,6 +796,7 @@ html, body {
     padding: 0 !important;
     overflow: visible !important;
   }
+
   .a4-sheet {
     width: auto !important;
     max-width: none !important;
@@ -594,5 +805,10 @@ html, body {
     border: 0 !important;
     box-shadow: none !important;
   }
-  .a4-table th { background: #f2f2f2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .a4-table th {
+    background: #f2f2f2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

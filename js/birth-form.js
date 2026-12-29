@@ -21,15 +21,10 @@
     return T.normalizeDigits(String(s || '')).replace(/\D/g, '').slice(0, max);
   }
   function formatDisplayDate(iso) {
-    if (!iso) return '___ / ___ / 20__';
+    if (!iso) return '—';
     const [y, m, d] = iso.split('-');
     if (!y || !m || !d) return iso;
     return `${d} / ${m} / ${y}`;
-  }
-  function todayDisplay() {
-    const d = new Date();
-    const p = (x) => String(x).padStart(2, '0');
-    return `${p(d.getDate())} / ${p(d.getMonth() + 1)} / ${d.getFullYear()}`;
   }
   function generateRefNo(type) {
     const d = new Date();
@@ -91,7 +86,7 @@
     const current = Math.min(state.stepIndex + 1, total);
     const pct = $('step-review').hidden ? (current / (total + 1)) * 100 : 100;
     $('bfProgressBar').style.width = `${pct}%`;
-    $('bfProgressText').textContent = $('step-review').hidden ? `पायरी ${current} / ${total}` : 'तयार / Ready to Print';
+    $('bfProgressText').textContent = $('step-review').hidden ? `पायरी ${current} / ${total}` : 'तपासणी / Review';
   }
 
   function pickForm(type) {
@@ -101,7 +96,6 @@
     state.refNo = '';
     $('step-choose').hidden = true;
     $('step-review').hidden = true;
-    $('printPreviewWrap').hidden = true;
     $('bfForm').hidden = false;
     $('bfSavedBanner').hidden = true;
     $('bfSaveError').hidden = true;
@@ -293,7 +287,7 @@
       }
     }
 
-    $('bfNextBtn').textContent = (i === getTotalSteps() - 1) ? 'अर्ज पहा / Preview →' : 'पुढे / Next →';
+    $('bfNextBtn').textContent = (i === getTotalSteps() - 1) ? 'माहिती तपासा / Review →' : 'पुढे / Next →';
     updateProgress();
   }
 
@@ -376,22 +370,6 @@
     return true;
   }
 
-  function digitCells(str, count) {
-    const clean = String(str || '').replace(/\D/g, '');
-    let html = '';
-    for (let k = 0; k < count; k++) {
-      html += `<div class="digit-cell">${esc(clean[k] || '')}</div>`;
-    }
-    return html;
-  }
-
-  function dobDigits(iso) {
-    if (!iso) return '';
-    const [y, m, d] = iso.split('-');
-    if (!y || !m || !d) return '';
-    return `${d}${m}${y}`; // DDMMYYYY (8 boxes)
-  }
-
   function renderAnswerSummary() {
     const d = state.data;
     const row = (lbl, val) => `<div class="bf-summary-row"><span>${lbl}</span><strong>${esc(val || '—')}</strong></div>`;
@@ -463,7 +441,6 @@
   function showReview() {
     $('bfForm').hidden = true;
     $('step-review').hidden = false;
-    $('printPreviewWrap').hidden = true; // customer sees clean mobile summary, NOT print sheet!
     $('bfSummaryList').hidden = false;
     $('bfConfirmBox').hidden = false;
     $('bfConfirmCheck').checked = false;
@@ -576,7 +553,6 @@
 
   $('bfEditBtn').addEventListener('click', () => {
     $('step-review').hidden = true;
-    $('printPreviewWrap').hidden = true;
     $('bfForm').hidden = false;
     state.stepIndex = 0;
     renderStep();
@@ -616,7 +592,6 @@
       $('bfEditBtn').hidden = true;
       $('bfSavePrintBtn').hidden = true;
       $('bfNewBtn').hidden = false;
-      $('printPreviewWrap').hidden = true; // hide form print preview after submit
       $('bfProgressBar').style.width = '100%';
       $('bfProgressText').textContent = 'पूर्ण / Submitted';
     } catch (err) {
