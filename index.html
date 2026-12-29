@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f46c1c" />
+  <meta name="description" content="Gram Panchayat Loni — Bilingual Namuna No. 8 and Namuna No. 9 Data Management Dashboard" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SR GramTech" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>ग्रामपंचायत लोणी — नमुना नं. ८, नमुना नं. ९ | GP Loni</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,17 +25,12 @@
     <!-- Navigation Sidebar -->
     <aside id="sidebar" class="sidebar" aria-label="मुख्य नेव्हिगेशन / Main Navigation">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21h18"/>
-            <path d="M5 21V7l7-4 7 4v14"/>
-            <path d="M9 21v-6h6v6"/>
-            <path d="M9 10h.01M15 10h.01"/>
-          </svg>
+        <div class="brand-mark brand-mark-img" aria-hidden="true">
+          <img src="icons/logo.png" alt="" width="44" height="23" />
         </div>
         <div class="brand-text">
           <span class="brand-mr">ग्रामपंचायत लोणी</span>
-          <span class="brand-en">GP Loni · LGD 179972</span>
+          <span class="brand-en">SR GramTech · LGD 179972</span>
         </div>
         <button id="sidebarCloseBtn" class="icon-btn mobile-only" type="button" aria-label="मेनू बंद करा / Close menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -120,6 +124,18 @@
             <span class="en" id="storageStatusEn">Loading data…</span>
           </span>
         </div>
+
+        <button id="installAppBtn" class="footer-btn" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2"/>
+            <path d="M12 7v7m0 0-3-3m3 3 3-3"/>
+            <path d="M11 18h2"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">ॲप इन्स्टॉल करा</span>
+            <span class="en">Install WebAPK App</span>
+          </span>
+        </button>
 
         <button id="openExportBtn" class="footer-btn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">

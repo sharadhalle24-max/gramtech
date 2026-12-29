@@ -163,6 +163,20 @@ html, body {
   flex-shrink: 0;
   box-shadow: var(--shadow-btn);
 }
+.brand-mark-img {
+  width: 48px;
+  height: 36px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  padding: 3px;
+}
+.brand-mark-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
 .brand-mark svg { width: 20px; height: 20px; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand-mr { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

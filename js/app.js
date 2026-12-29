@@ -1851,15 +1851,60 @@
     });
   }
 
+  /* -------------------- PWA / WebAPK Registration -------------------- */
+  let deferredInstallPrompt = null;
+
+  function initPWA() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const installBtn = $('installAppBtn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn && !isStandalone) installBtn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.hidden = true;
+      showToast('ॲप यशस्वीरित्या इन्स्टॉल झाले!', 'GP Loni WebAPK installed');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) {
+          showToast('ब्राउझर मेनूमधून "Add to Home Screen" निवडा', 'Use browser menu → Install app / Add to Home Screen', 'warn');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        const res = await deferredInstallPrompt.userChoice;
+        if (res && res.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          installBtn.hidden = true;
+        }
+      });
+    }
+  }
+
   /* -------------------- Boot -------------------- */
   async function init() {
     let savedTheme = 'light';
     try { savedTheme = localStorage.getItem('gp_loni_theme') || 'light'; } catch {}
     applyTheme(savedTheme);
+    initPWA();
     bindEvents();
     await S.load();
     if (!S.store.n8ByProp.has(state.extractProp) && S.store.namuna8[0]) {
       state.extractProp = S.store.namuna8[0].propNo;
+    }
+    const urlView = new URLSearchParams(location.search).get('view');
+    if (urlView && VIEW_TITLES[urlView]) {
+      setView(urlView);
+      return;
     }
     updateSidebarBadges();
     renderActiveView();
