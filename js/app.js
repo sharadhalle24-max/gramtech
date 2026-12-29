@@ -1786,7 +1786,8 @@
           <td style="white-space:nowrap;font-size:12px;color:var(--text-muted)">${esc(dt)}</td>
           <td class="col-actions">
             <div class="row-actions">
-              <button class="act-btn act-primary" type="button" data-birth-view="${esc(b.id)}">पहा<br><small>View</small></button>
+              <button class="act-btn act-primary" type="button" data-birth-view="${esc(b.id)}">पहा/प्रिंट<br><small>Print</small></button>
+              ${A.canWrite() ? `<button class="act-btn" type="button" data-birth-edit="${esc(b.id)}">संपादन<br><small>Edit</small></button>` : ''}
               ${A.canDelete() ? `<button class="act-btn" type="button" style="color:var(--rose-text);border-color:var(--rose-border)" data-birth-del="${esc(b.id)}">हटवा<br><small>Del</small></button>` : ''}
             </div>
           </td>
@@ -1811,6 +1812,13 @@
       btn.addEventListener('click', () => {
         const rec = cachedBirths.find((x) => x.id === btn.dataset.birthView);
         if (rec) openBirthAppModal(rec, 'preview');
+      });
+    });
+
+    $('tbodyBirths').querySelectorAll('[data-birth-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rec = cachedBirths.find((x) => x.id === btn.dataset.birthEdit);
+        if (rec) openBirthAppModal(rec, 'edit');
       });
     });
 
