@@ -26,13 +26,6 @@
     if (!y || !m || !d) return iso;
     return `${d} / ${m} / ${y}`;
   }
-  function generateRefNo(type) {
-    const d = new Date();
-    const p = (x) => String(x).padStart(2, '0');
-    const code = type === 'digital_cert' ? 'BC' : 'BN';
-    const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
-    return `LONI-${code}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${rnd}`;
-  }
 
   const state = {
     formType: null, // 'digital_cert' | 'add_baby_name'
@@ -449,13 +442,10 @@
     if (!SUPABASE_URL || !SUPABASE_KEY) {
       throw new Error('Database configuration missing.');
     }
-    const refNo = state.refNo || generateRefNo(state.formType);
-    state.refNo = refNo;
     const d = state.data;
 
     const record = state.formType === 'digital_cert'
       ? {
-          ref_no: refNo,
           form_type: 'digital_cert',
           applicant_name: d.applicantName,
           subject_name: d.personName,
@@ -476,7 +466,6 @@
           },
         }
       : {
-          ref_no: refNo,
           form_type: 'add_baby_name',
           applicant_name: d.fatherNameMr,
           subject_name: `${d.babyNameMr} (${d.babyNameEn})`,
@@ -499,21 +488,28 @@
           },
         };
 
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/birth_applications`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_birth_application`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY,
         'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
       },
-      body: JSON.stringify(record),
+      body: JSON.stringify({
+        p_form_type: record.form_type,
+        p_applicant_name: record.applicant_name,
+        p_subject_name: record.subject_name,
+        p_mobile: record.mobile,
+        p_payload: record.payload,
+      }),
     });
 
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
       throw new Error(`Could not save application (${res.status}). ${txt.slice(0, 120)}`);
     }
-    return refNo;
+    const serverRefNo = await res.json();
+    state.refNo = String(serverRefNo || '').trim();
+    return state.refNo;
   }
 
   /* Wire Controls */
