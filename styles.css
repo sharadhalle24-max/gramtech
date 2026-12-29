@@ -1791,9 +1791,18 @@ body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
 }
 
 /* Crisp Print Stylesheet */
-@page { size: A4 portrait; margin: 12mm; }
+@page { size: A4 portrait; margin: 10mm; }
 @media print {
-  body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .sidebar, .topbar, .no-print, .toast-stack, .modal-overlay, .skip-link { display: none !important; }
   .workspace, .main-content { margin: 0 !important; padding: 0 !important; max-width: none !important; }
   .view { display: none !important; }
@@ -1812,7 +1821,25 @@ body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
     margin: 0 !important;
     max-width: none !important;
     width: 100% !important;
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
+  body.printing-birth-form .a4-top-row { margin-bottom: 6px !important; }
+  body.printing-birth-form .a4-to { margin-bottom: 6px !important; font-size: 12.5px !important; }
+  body.printing-birth-form .a4-subject { margin: 6px 0 8px !important; font-size: 12.5px !important; }
+  body.printing-birth-form .a4-body { margin: 0 0 6px !important; }
+  body.printing-birth-form .a4-sec-title { margin: 8px 0 4px !important; font-size: 13px !important; }
+  body.printing-birth-form .a4-table { margin-bottom: 8px !important; font-size: 12.5px !important; }
+  body.printing-birth-form .a4-table > thead > tr > th,
+  body.printing-birth-form .a4-table > tbody > tr > td { padding: 4.5px 8px !important; }
+  body.printing-birth-form .a4-digit-table { margin: 8px 0 6px !important; font-size: 12px !important; }
+  body.printing-birth-form .a4-digit-table > tbody > tr > td { padding: 4.5px 7px !important; }
+  body.printing-birth-form .digit-subtable > tbody > tr > td.digit-box { height: 27px !important; font-size: 13px !important; }
+  body.printing-birth-form .a4-tip { margin: 8px 0 0 !important; font-size: 11.5px !important; line-height: 1.4 !important; }
+  body.printing-birth-form .a4-sign-table { margin-top: 28px !important; }
+  body.printing-birth-form .a4-sign-table td { font-size: 13px !important; }
   .a4-table,
   .a4-digit-table {
     border-collapse: separate !important;
