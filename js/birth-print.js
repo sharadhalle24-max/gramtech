@@ -22,13 +22,13 @@
     return `${p(dt.getDate())} / ${p(dt.getMonth() + 1)} / ${dt.getFullYear()}`;
   }
 
-  function digitCells(str, count) {
+  function digitTable(str, count) {
     const clean = String(str || '').replace(/\D/g, '');
-    let html = '';
+    let cells = '';
     for (let k = 0; k < count; k++) {
-      html += `<span class="digit-cell">${esc(clean[k] || '')}</span>`;
+      cells += `<td class="digit-box">${esc(clean[k] || '')}</td>`;
     }
-    return html;
+    return `<table class="digit-subtable" border="0" cellspacing="0" cellpadding="0"><tbody><tr>${cells}</tr></tbody></table>`;
   }
 
   function dobDigits(iso) {
@@ -67,12 +67,12 @@
         </p>
 
         <div class="a4-sec-title">• नोंदणी तपशील :-</div>
-        <table class="a4-table" border="1" cellspacing="0" cellpadding="6">
+        <table class="a4-table" border="0" cellspacing="0" cellpadding="0">
           <thead>
             <tr>
               <th class="col-sr">अ.<br/>क्र.</th>
               <th class="col-lbl">तपशील</th>
-              <th class="col-val"></th>
+              <th class="col-val">माहिती</th>
             </tr>
           </thead>
           <tbody>
@@ -86,12 +86,12 @@
         </table>
 
         <div class="a4-sec-title">• अर्जदाराचा तपशील :-</div>
-        <table class="a4-table" border="1" cellspacing="0" cellpadding="6">
+        <table class="a4-table" border="0" cellspacing="0" cellpadding="0">
           <thead>
             <tr>
               <th class="col-sr">अ.<br/>क्र.</th>
               <th class="col-lbl">तपशील</th>
-              <th class="col-val"></th>
+              <th class="col-val">माहिती</th>
             </tr>
           </thead>
           <tbody>
@@ -109,11 +109,19 @@
           <strong>*टीप :</strong> अर्जात नमूद केलेली माहिती व सोबत सादर केलेली कागदपत्रे खरी व बरोबर आहेत. त्यामध्ये कोणतीही माहिती असत्य, चुकीची अथवा दिशाभूल करणारी आढळून आल्यास, त्यासाठी मी स्वतः संपूर्णपणे जबाबदार राहीन व नियमानुसार होणाऱ्या कारवाईस पात्र राहीन, याची मला पूर्ण जाणीव आहे.
         </p>
 
-        <div class="a4-sign-right">
-          <div>आपला विश्वासू</div>
-          <div class="a4-sign-name">${esc(d.applicantName)}</div>
-        </div>
-        <div class="a4-sign-left">निबंधक सही व शिक्का</div>
+        <table class="a4-sign-table" border="0" cellspacing="0" cellpadding="0">
+          <tbody>
+            <tr>
+              <td class="sign-left">निबंधक सही व शिक्का</td>
+              <td class="sign-right">
+                <div class="sign-right-inner">
+                  <div>आपला विश्वासू</div>
+                  <div class="a4-sign-name">${esc(d.applicantName)}</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       `;
     }
 
@@ -140,11 +148,16 @@
         लिहून देतो/देते की मला ( लिंग : <strong>${esc(d.babyGender)}</strong> ) अपत्य प्राप्ती झाले आहे. त्या अनुषंगाने बाळाचे नाव जन्म / अहवालामध्ये / नोंदीमध्ये समाविष्ट करणे बाबत अर्ज सादर करीत आहे. अर्ज सादर करीत असताना सदर नावा मध्ये किंवा नोंदणीतील इतर कोणत्याही माहितीमध्ये भविष्यात कोणताही बदल केला जाणार नाही. याची मला पूर्णतः जाणीव असून खाली नमूद केलेली माहिती अंतिम म्हणून ग्राह्य धरण्यात यावी ही विनंती.
       </p>
 
-      <table class="a4-digit-table" border="1" cellspacing="0" cellpadding="5">
+      <table class="a4-digit-table" border="0" cellspacing="0" cellpadding="0">
+        <colgroup>
+          <col style="width:118px" />
+          <col style="width:94px" />
+          <col />
+        </colgroup>
         <tbody>
           <tr>
-            <td colspan="2" class="lbl-main">जन्म दिनांक</td>
-            <td class="digit-cell-wrap"><div class="digit-grid digit-grid-8">${digitCells(dobDigits(d.dob), 8)}</div></td>
+            <td colspan="2" class="lbl-main lbl-dob">जन्म दिनांक (DDMMYYYY)</td>
+            <td class="digit-cell-wrap">${digitTable(dobDigits(d.dob), 8)}</td>
           </tr>
           <tr>
             <td colspan="2" class="lbl-main">जन्म ठिकाण</td>
@@ -174,11 +187,11 @@
           </tr>
           <tr>
             <td colspan="2" class="lbl-main">वडिलांचा आधार क्र.</td>
-            <td class="digit-cell-wrap"><div class="digit-grid digit-grid-12">${digitCells(d.fatherAadhar, 12)}</div></td>
+            <td class="digit-cell-wrap">${digitTable(d.fatherAadhar, 12)}</td>
           </tr>
           <tr>
             <td colspan="2" class="lbl-main">वडिलांचा संपर्क क्र.</td>
-            <td class="digit-cell-wrap"><div class="digit-grid digit-grid-10">${digitCells(d.fatherMobile, 10)}</div></td>
+            <td class="digit-cell-wrap">${digitTable(d.fatherMobile, 10)}</td>
           </tr>
           <tr>
             <td rowspan="2" class="lbl-main">आईचे पूर्ण नाव</td>
@@ -191,24 +204,32 @@
           </tr>
           <tr>
             <td colspan="2" class="lbl-main">आईचा आधार क्र.</td>
-            <td class="digit-cell-wrap"><div class="digit-grid digit-grid-12">${digitCells(d.motherAadhar, 12)}</div></td>
+            <td class="digit-cell-wrap">${digitTable(d.motherAadhar, 12)}</td>
           </tr>
           <tr>
             <td colspan="2" class="lbl-main">आईचा संपर्क क्र.</td>
-            <td class="digit-cell-wrap"><div class="digit-grid digit-grid-10">${digitCells(d.motherMobile, 10)}</div></td>
+            <td class="digit-cell-wrap">${digitTable(d.motherMobile, 10)}</td>
           </tr>
         </tbody>
       </table>
 
       <p class="a4-tip" style="text-align:center;font-weight:700">
-        ( टिप : किमान एक संपर्क क्र. आणि किमान एक आधार असणे आवश्यक आहे. झेरॉक्स प्रत )
+        ( टिप : किमान एक संपर्क क्र. आणि किमान एक आधार असणे आवश्यक आहे. — झेरॉक्स प्रत सोबत जोडावी )
       </p>
 
-      <div class="a4-sign-right">
-        <div>अर्जदार नाव व सही</div>
-        <div class="a4-sign-name">${esc(d.fatherNameMr)}</div>
-      </div>
-      <div class="a4-sign-left">निबंधक सही व शिक्का</div>
+      <table class="a4-sign-table" border="0" cellspacing="0" cellpadding="0">
+        <tbody>
+          <tr>
+            <td class="sign-left">निबंधक सही व शिक्का</td>
+            <td class="sign-right">
+              <div class="sign-right-inner">
+                <div>अर्जदार नाव व सही</div>
+                <div class="a4-sign-name">${esc(d.fatherNameMr)}</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     `;
   }
 

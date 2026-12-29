@@ -1558,6 +1558,10 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
 
 /* Official A4 Birth Form Print Preview (exact GP Loni Marathi PDF layout) */
 .admin-birth-print-sheet { display: none; }
+.a4-sheet,
+.a4-sheet * {
+  box-sizing: border-box;
+}
 .a4-sheet {
   background: #ffffff !important;
   color: #000000 !important;
@@ -1567,8 +1571,10 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
   padding: 12mm 16mm;
   border: 1px solid #d4d4d4;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.5;
   position: relative;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 .a4-top-row {
   display: flex;
@@ -1611,28 +1617,40 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
   font-size: 14px;
 }
 
-/* Crisp 4-sided 1pt solid black borders on ALL table cells (screen + print) */
+/* Crisp 4-sided 1pt solid black borders on ALL table cells (screen + print)
+   Uses border-collapse: separate + border-spacing: 0 so Chromium/Edge print
+   engines NEVER drop vertical or rowspan borders. */
 .a4-table {
   width: 100%;
-  border-collapse: collapse !important;
-  border: 1pt solid #000 !important;
+  table-layout: fixed;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-top: 1pt solid #000 !important;
+  border-left: 1pt solid #000 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
   margin-bottom: 12px;
   font-size: 13px;
   background: #fff !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
-.a4-table th,
-.a4-table td {
-  border: 1pt solid #000 !important;
+.a4-table > thead > tr > th,
+.a4-table > tbody > tr > td {
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 1pt solid #000 !important;
+  border-bottom: 1pt solid #000 !important;
   padding: 6px 9px !important;
   vertical-align: middle;
   color: #000 !important;
 }
-.a4-table th {
+.a4-table > thead > tr > th {
   text-align: left;
   font-weight: 700;
   background: #f4f4f4 !important;
 }
-.a4-table td {
+.a4-table > tbody > tr > td {
   background: #fff !important;
 }
 .a4-table .col-sr { width: 44px; text-align: center; }
@@ -1640,63 +1658,126 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
 .a4-table .col-val { width: auto; }
 .a4-val { font-weight: 700; }
 
-/* Official Form 2 Digit Boxes Table (4-sided borders guaranteed in print!) */
+/* Official Form 2 Digit Boxes Table — 100% native nested tables, zero CSS Grid */
 .a4-digit-table {
   width: 100%;
-  border-collapse: collapse !important;
-  border: 1pt solid #000 !important;
-  margin: 10px 0 8px;
+  table-layout: fixed;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-top: 1pt solid #000 !important;
+  border-left: 1pt solid #000 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  margin: 12px 0 8px;
   font-size: 12.5px;
   background: #fff !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
-.a4-digit-table td {
-  border: 1pt solid #000 !important;
-  padding: 5px 7px !important;
+.a4-digit-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.a4-digit-table > tbody > tr > td {
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 1pt solid #000 !important;
+  border-bottom: 1pt solid #000 !important;
+  padding: 6px 8px !important;
   vertical-align: middle;
   background: #fff !important;
   color: #000 !important;
 }
-.a4-digit-table .lbl-main { width: 108px; font-weight: 700; text-align: center; }
-.a4-digit-table .lbl-sub { width: 90px; font-size: 11.5px; text-align: center; font-weight: 600; }
-.a4-digit-table .digit-cell-wrap { padding: 0 !important; }
-.digit-grid { display: grid; gap: 0; width: 100%; }
-.digit-grid-8 { grid-template-columns: repeat(8, 1fr); }
-.digit-grid-12 { grid-template-columns: repeat(12, 1fr); }
-.digit-grid-10 { grid-template-columns: repeat(10, 1fr); }
-.digit-cell {
+.a4-digit-table .lbl-main {
+  width: 118px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.35;
+}
+.a4-digit-table .lbl-sub {
+  width: 94px;
+  font-size: 11.5px;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.a4-digit-table .lbl-dob {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.a4-digit-table > tbody > tr > td.digit-cell-wrap {
+  padding: 0 !important;
+  height: 30px;
+}
+.digit-subtable {
+  width: 100%;
+  height: 100%;
+  table-layout: fixed;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  background: #fff !important;
+}
+.digit-subtable > tbody > tr > td.digit-box {
+  border: 0 !important;
   border-right: 1pt solid #000 !important;
-  height: 29px;
-  display: grid;
-  place-items: center;
+  padding: 0 !important;
+  height: 30px;
+  text-align: center;
+  vertical-align: middle;
   font-weight: 700;
   font-size: 13.5px;
   font-family: ui-monospace, Consolas, monospace;
+  color: #000 !important;
+  background: #fff !important;
 }
-.digit-cell:last-child { border-right: 0 !important; }
+.digit-subtable > tbody > tr > td.digit-box:last-child {
+  border-right: 0 !important;
+}
 
 .a4-tip {
   font-size: 12px;
   margin: 12px 0 0;
   line-height: 1.5;
 }
-.a4-sign-right {
-  margin-top: 30px;
-  text-align: right;
+.a4-sign-table {
+  width: 100%;
+  border-collapse: collapse !important;
+  border: 0 !important;
+  margin-top: 38px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.a4-sign-table td {
+  border: 0 !important;
+  padding: 0 !important;
+  vertical-align: bottom;
   font-weight: 700;
   font-size: 14px;
-  padding-right: 20px;
+  color: #000 !important;
+  background: transparent !important;
+}
+.a4-sign-table .sign-left {
+  text-align: left;
+  padding-left: 12px !important;
+  width: 50%;
+}
+.a4-sign-table .sign-right {
+  text-align: right;
+  padding-right: 16px !important;
+  width: 50%;
+  vertical-align: top;
+}
+.a4-sign-table .sign-right-inner {
+  display: inline-block;
+  text-align: center;
+  min-width: 140px;
 }
 .a4-sign-name {
   font-size: 12.5px;
   font-weight: 600;
-  margin-top: 2px;
-}
-.a4-sign-left {
-  margin-top: 36px;
-  text-align: left;
-  font-weight: 700;
-  font-size: 14px;
-  padding-left: 14px;
+  margin-top: 3px;
 }
 
 body.printing-birth-form .app-shell,
@@ -1718,21 +1799,51 @@ body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
   .view { display: none !important; }
   body:not(.printing-birth-form) #view-extract { display: flex !important; }
   body.printing-birth-form .app-shell { display: none !important; }
-  body.printing-birth-form .admin-birth-print-sheet { display: block !important; width: 100% !important; }
+  body.printing-birth-form .admin-birth-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
   body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
     border: 0 !important;
     box-shadow: none !important;
-    padding: 4mm 6mm !important;
+    padding: 2mm 4mm !important;
+    margin: 0 !important;
     max-width: none !important;
+    width: 100% !important;
   }
-  .a4-table, .a4-table th, .a4-table td,
-  .a4-digit-table, .a4-digit-table td {
-    border: 1pt solid #000 !important;
-    border-collapse: collapse !important;
+  .a4-table,
+  .a4-digit-table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-top: 1pt solid #000 !important;
+    border-left: 1pt solid #000 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
   }
-  .a4-table th { background: #f4f4f4 !important; }
-  .digit-cell { border-right: 1pt solid #000 !important; }
-  .digit-cell:last-child { border-right: 0 !important; }
+  .a4-table > thead > tr > th,
+  .a4-table > tbody > tr > td,
+  .a4-digit-table > tbody > tr > td {
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 1pt solid #000 !important;
+    border-bottom: 1pt solid #000 !important;
+  }
+  .a4-table > thead > tr > th { background: #f4f4f4 !important; }
+  .digit-subtable {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 0 !important;
+  }
+  .digit-subtable > tbody > tr > td.digit-box {
+    border: 0 !important;
+    border-right: 1pt solid #000 !important;
+  }
+  .digit-subtable > tbody > tr > td.digit-box:last-child {
+    border-right: 0 !important;
+  }
+  .a4-sign-table, .a4-sign-table td { border: 0 !important; }
   .extract-card { box-shadow: none !important; border: 1.5px solid #000 !important; border-radius: 0 !important; break-inside: avoid; page-break-inside: avoid; padding: 18px 22px !important; }
 }
 
