@@ -1,5 +1,5 @@
 /* SR GramTech — Offline Service Worker (clean URLs, no .html links) */
-const CACHE_NAME = 'sr-gramtech-cache-v16';
+const CACHE_NAME = 'sr-gramtech-cache-v17';
 const ASSETS = [
   './',
   './styles.css',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((res) => {
         if (res && res.status === 200) {
