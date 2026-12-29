@@ -18,7 +18,80 @@
 <body>
   <a href="#mainContent" class="skip-link">मुख्य मजकुराकडे जा / Skip to main content</a>
 
-  <div class="app-shell">
+  <!-- Secure Login Screen (shown until authenticated via Supabase Auth) -->
+  <section id="loginScreen" class="login-screen" aria-label="लॉगिन / Sign In">
+    <div class="login-card">
+      <div class="login-accent-bar" aria-hidden="true"></div>
+      <div class="login-brand">
+        <img src="icons/logo.png" alt="SR GramTech" width="160" height="82" class="login-logo" />
+        <div class="bi" style="align-items:center;text-align:center">
+          <h1 class="login-title">ग्रामपंचायत कार्यालय, लोणी</h1>
+          <p class="login-sub">Secured Access · Namuna No. 8 | Namuna No. 9</p>
+        </div>
+      </div>
+
+      <div id="loginSetupNotice" class="login-notice" hidden>
+        <div class="bi">
+          <span class="mr">Supabase सेटअप प्रलंबित आहे</span>
+          <span class="en">Add your Supabase Project URL and public anon key in <code>js/auth-config.js</code>, run <code>supabase/schema.sql</code>, and create your officer user. See <code>SUPABASE_SETUP.md</code>.</span>
+        </div>
+      </div>
+
+      <div id="loginError" class="login-error" role="alert" hidden></div>
+      <div id="loginInfo" class="login-info" role="status" hidden></div>
+
+      <form id="loginForm" class="login-form" autocomplete="on" novalidate>
+        <label class="field">
+          <span class="label-bi">
+            <span class="mr">ईमेल आयडी *</span>
+            <span class="en">Official Email Address</span>
+          </span>
+          <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="officer@example.com" />
+        </label>
+
+        <label class="field">
+          <span class="label-bi">
+            <span class="mr">पासवर्ड *</span>
+            <span class="en">Password</span>
+          </span>
+          <div class="password-wrap">
+            <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+            <button id="togglePwdBtn" class="pwd-toggle" type="button" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </label>
+
+        <div class="login-row">
+          <label class="remember-check">
+            <input id="loginRemember" type="checkbox" />
+            <span>लक्षात ठेवा / Remember me</span>
+          </label>
+          <button id="forgotPwdBtn" class="link-btn" type="button">पासवर्ड विसरलात? / Forgot?</button>
+        </div>
+
+        <button id="loginSubmitBtn" class="btn btn-primary btn-lg login-submit" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="bi" style="align-items:center">
+            <span class="mr" id="loginSubmitMr">सुरक्षित लॉगिन करा</span>
+            <span class="en" id="loginSubmitEn">Sign In Securely</span>
+          </span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <div class="bi" style="align-items:center;text-align:center">
+          <span class="mr">केवळ अधिकृत ग्रामपंचायत कर्मचाऱ्यांसाठी</span>
+          <span class="en">Authorized personnel only · Protected by Supabase Auth &amp; RLS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell" hidden>
     <!-- Sidebar Backdrop (mobile) -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
@@ -39,10 +112,10 @@
 
       <div class="sidebar-meta">
         <div class="operator-chip">
-          <div class="operator-avatar" aria-hidden="true">GP</div>
-          <div class="bi">
-            <span class="mr">कार्यालय, लोणी</span>
-            <span class="en">Tal. Udgir · LGD 179972</span>
+          <div id="operatorAvatar" class="operator-avatar" aria-hidden="true">GP</div>
+          <div class="bi" style="flex:1;min-width:0">
+            <span id="operatorName" class="mr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">कार्यालय, लोणी</span>
+            <span id="operatorRole" class="en">Tal. Udgir · LGD 179972</span>
           </div>
         </div>
         <div class="section-pill">
@@ -146,6 +219,18 @@
           <span class="bi">
             <span class="mr">निर्यात व बॅकअप</span>
             <span class="en">Export CSV &amp; Backup</span>
+          </span>
+        </button>
+
+        <button id="signOutBtn" class="footer-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">बाहेर पडा</span>
+            <span class="en">Sign Out</span>
           </span>
         </button>
 
@@ -724,8 +809,9 @@
   <!-- Toast Container -->
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- Embedded Seed Data (generated from Gs Book Loni.xlsx — Namuna 8 & 9 only) -->
-  <script src="data/loni-data.js"></script>
+  <!-- Supabase Public Config & Auth Client (NO village data bundled publicly!) -->
+  <script src="js/auth-config.js"></script>
+  <script src="js/auth.js"></script>
   <!-- App Modules (Pure Vanilla JS — No React) -->
   <script src="js/translit.js"></script>
   <script src="js/store.js"></script>

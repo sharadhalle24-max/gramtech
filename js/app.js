@@ -6,6 +6,7 @@
   'use strict';
 
   const S = window.LoniStore;
+  const A = window.SRAuth;
   const T = window.LoniTranslit;
   const C = window.LoniCharts;
   const { escapeHtml: esc, formatINR, formatCompactINR, calcN8, calcN9, num } = S;
@@ -227,8 +228,16 @@
 
     const statusEl = $('storageStatus');
     statusEl.classList.remove('is-local');
-    $('storageStatusMr').textContent = 'स्थानिक ब्राउझर जतन';
-    $('storageStatusEn').textContent = 'Auto-saved in browser (IndexedDB)';
+    $('storageStatusMr').textContent = 'Supabase सुरक्षित जोडलेले';
+    $('storageStatusEn').textContent = `Cloud RLS · Role: ${(A.getRole() || 'viewer').toUpperCase()}`;
+
+    const profile = A.state.profile;
+    if (profile) {
+      const name = profile.display_name || profile.email || 'Officer';
+      if ($('operatorName')) $('operatorName').textContent = name;
+      if ($('operatorRole')) $('operatorRole').textContent = `${profile.email} · ${profile.role.toUpperCase()}`;
+      if ($('operatorAvatar')) $('operatorAvatar').textContent = name.slice(0, 2).toUpperCase();
+    }
   }
 
   function openSidebar() {
@@ -238,6 +247,24 @@
   function closeSidebar() {
     $('sidebar').classList.remove('open');
     $('sidebarBackdrop').classList.remove('open');
+  }
+
+  function handleAuthError(err) {
+    if (err && err.status === 401) {
+      S.clearMemory();
+      showLoginScreen('सत्र संपले आहे. कृपया पुन्हा लॉगिन करा. / Session expired. Please sign in again.');
+      return true;
+    }
+    showToast('जतन करताना त्रुटी', err?.message || 'Action failed — check permissions or network', 'error');
+    return false;
+  }
+
+  function ensureCanWrite() {
+    if (!A.canWrite()) {
+      showToast('फक्त पाहण्याचा अधिकार आहे', 'Your account is view-only (viewer role).', 'warn');
+      return false;
+    }
+    return true;
   }
 
   /* -------------------- Modal Helpers -------------------- */
@@ -835,8 +862,8 @@
           <label class="field"><span class="label-bi"><span class="mr">पत्ता</span><span class="en">Address</span></span><input name="addrMr" type="text" value="${esc(r.addrMr)}" /></label>
         </div>
 
-        <div class="form-actions" style="justify-content:${isNew ? 'flex-end' : 'space-between'}">
-          ${isNew ? '' : `<button type="button" id="m8_del" class="btn btn-danger"><span class="bi"><span class="mr">हटवा</span><span class="en">Delete</span></span></button>`}
+        <div class="form-actions" style="justify-content:${isNew || !A.canDelete() ? 'flex-end' : 'space-between'}">
+          ${isNew || !A.canDelete() ? '' : `<button type="button" id="m8_del" class="btn btn-danger"><span class="bi"><span class="mr">हटवा</span><span class="en">Delete</span></span></button>`}
           <div style="display:flex;gap:8px">
             <button type="button" id="m8_cancel" class="btn btn-secondary"><span class="bi"><span class="mr">रद्द करा</span><span class="en">Cancel</span></span></button>
             <button type="submit" class="btn btn-primary"><span class="bi"><span class="mr">जतन करा</span><span class="en">Save Record</span></span></button>
@@ -891,11 +918,14 @@
         const delBtn = root.querySelector('#m8_del');
         if (delBtn) {
           delBtn.addEventListener('click', async () => {
+            if (!A.canDelete()) return;
             if (!confirm(`मालमत्ता क्र. ${r.propNo} हटवायची आहे का?\nDelete Property No. ${r.propNo} from Namuna 8?`)) return;
-            await S.deleteN8(r.id);
-            closeModal();
-            showToast('नोंद हटवली', 'Namuna 8 record deleted', 'warn');
-            renderActiveView();
+            try {
+              await S.deleteN8(r.id);
+              closeModal();
+              showToast('नोंद हटवली', 'Namuna 8 record deleted', 'warn');
+              renderActiveView();
+            } catch (err) { handleAuthError(err); }
           });
         }
 
@@ -937,10 +967,13 @@
             addrEn: T.transliterate(form.addrMr.value.trim() || 'लोणी'),
             note: '',
           };
-          await S.saveN8(updated);
-          closeModal();
-          showToast(isNew ? 'नवीन मालमत्ता जतन झाली' : 'मालमत्ता अद्ययावत झाली', `Property #${propNo} saved to Namuna 8`);
-          renderActiveView();
+          if (!ensureCanWrite()) return;
+          try {
+            await S.saveN8(updated);
+            closeModal();
+            showToast(isNew ? 'नवीन मालमत्ता जतन झाली' : 'मालमत्ता अद्ययावत झाली', `Property #${propNo} saved to Namuna 8`);
+            renderActiveView();
+          } catch (err) { handleAuthError(err); }
         });
       },
     );
@@ -1048,6 +1081,7 @@
     });
 
     root.querySelector(`#${prefix}_save`).addEventListener('click', async () => {
+      if (!ensureCanWrite()) return;
       const col = {};
       root.querySelectorAll('[data-ckey]').forEach((inp) => { col[inp.dataset.ckey] = num(inp.value); });
       const updated = {
@@ -1058,8 +1092,10 @@
         rebate: num(root.querySelector(`#${prefix}_rebate`).value),
         rebateOrder: root.querySelector(`#${prefix}_rebateOrder`).value.trim(),
       };
-      await S.saveN9(updated);
-      onSaved(updated);
+      try {
+        await S.saveN9(updated);
+        onSaved(updated);
+      } catch (err) { handleAuthError(err); }
     });
   }
 
@@ -1132,8 +1168,8 @@
               <output id="m9d_t_grand" class="grand-val">₹0</output>
             </div>
           </div>
-          <div class="form-actions" style="justify-content:${isNew ? 'flex-end' : 'space-between'}">
-            ${isNew ? '' : `<button type="button" id="m9_del" class="btn btn-danger"><span class="bi"><span class="mr">हटवा</span><span class="en">Delete</span></span></button>`}
+          <div class="form-actions" style="justify-content:${isNew || !A.canDelete() ? 'flex-end' : 'space-between'}">
+            ${isNew || !A.canDelete() ? '' : `<button type="button" id="m9_del" class="btn btn-danger"><span class="bi"><span class="mr">हटवा</span><span class="en">Delete</span></span></button>`}
             <div style="display:flex;gap:8px">
               <button type="button" id="m9_cancel" class="btn btn-secondary"><span class="bi"><span class="mr">रद्द करा</span><span class="en">Cancel</span></span></button>
               <button type="submit" class="btn btn-primary"><span class="bi"><span class="mr">मागणी जतन करा</span><span class="en">Save Demand</span></span></button>
@@ -1189,11 +1225,14 @@
         const delBtn = root.querySelector('#m9_del');
         if (delBtn) {
           delBtn.addEventListener('click', async () => {
+            if (!A.canDelete()) return;
             if (!confirm(`मिळकत क्र. ${r.propNo} ची नमुना ९ नोंद हटवायची का?\nDelete Namuna 9 record for Property ${r.propNo}?`)) return;
-            await S.deleteN9(r.id);
-            closeModal();
-            showToast('नोंद हटवली', 'Namuna 9 record deleted', 'warn');
-            renderActiveView();
+            try {
+              await S.deleteN9(r.id);
+              closeModal();
+              showToast('नोंद हटवली', 'Namuna 9 record deleted', 'warn');
+              renderActiveView();
+            } catch (err) { handleAuthError(err); }
           });
         }
 
@@ -1220,10 +1259,13 @@
               waterArr: num(form.waterArr.value), waterCur: num(form.waterCur.value),
             },
           };
-          await S.saveN9(updated);
-          closeModal();
-          showToast(isNew ? 'नवीन मागणी नोंद जतन' : 'मागणी अद्ययावत झाली', `Demand saved for Property #${propNo}`);
-          renderActiveView();
+          if (!ensureCanWrite()) return;
+          try {
+            await S.saveN9(updated);
+            closeModal();
+            showToast(isNew ? 'नवीन मागणी नोंद जतन' : 'मागणी अद्ययावत झाली', `Demand saved for Property #${propNo}`);
+            renderActiveView();
+          } catch (err) { handleAuthError(err); }
         });
       }
     };
@@ -1473,10 +1515,10 @@
 
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div class="bi">
-          <span class="mr">मूळ Excel डेटावर परत जा</span>
-          <span class="en">Reset all edits back to original Gs Book Loni.xlsx seed</span>
+          <span class="mr">क्लाउडवरून ताजा डेटा लोड करा</span>
+          <span class="en">Reload latest records from Supabase Postgres database</span>
         </div>
-        <button type="button" id="reset_seed" class="btn btn-danger btn-sm"><span class="bi"><span class="mr">मूळ डेटा रिसेट</span><span class="en">Reset to Original</span></span></button>
+        <button type="button" id="sync_cloud" class="btn btn-secondary btn-sm"><span class="bi"><span class="mr">रिफ्रेश / सिंक</span><span class="en">Sync Now</span></span></button>
       </div>
     `;
 
@@ -1494,6 +1536,7 @@
         showToast('बॅकअप डाऊनलोड झाला', 'JSON backup downloaded');
       });
       root.querySelector('#imp_json').addEventListener('change', async (e) => {
+        if (!ensureCanWrite()) return;
         const file = e.target.files?.[0];
         if (!file) return;
         try {
@@ -1501,18 +1544,21 @@
           const data = JSON.parse(text);
           await S.importAll(data);
           closeModal();
-          showToast('बॅकअप रिस्टोअर झाला!', 'Backup imported successfully');
+          showToast('बॅकअप रिस्टोअर झाला!', 'Backup imported to Supabase');
           renderActiveView();
         } catch (err) {
-          showToast('अवैध बॅकअप फाईल', err.message || 'Could not parse JSON backup', 'error');
+          handleAuthError(err);
         }
       });
-      root.querySelector('#reset_seed').addEventListener('click', async () => {
-        if (!confirm('सर्व स्थानिक बदल काढून मूळ Excel डेटा परत आणायचा का?\nReset ALL changes back to the original Gs Book Loni.xlsx data?')) return;
-        await S.resetToSeed();
-        closeModal();
-        showToast('मूळ डेटा रिसेट झाला', 'Restored original Excel dataset', 'warn');
-        renderActiveView();
+      root.querySelector('#sync_cloud').addEventListener('click', async () => {
+        try {
+          await S.load();
+          closeModal();
+          showToast('डेटा सिंक झाला!', 'Latest cloud records loaded');
+          renderActiveView();
+        } catch (err) {
+          handleAuthError(err);
+        }
       });
     });
   }
@@ -1712,10 +1758,13 @@
         note: '',
       };
 
-      await S.saveN8(n8);
-      updateSidebarBadges();
-      showToast(`मालमत्ता #${propNo} नमुना ८ मध्ये जतन!`, 'Saved to Namuna No. 8 register');
-      $('entryN8Form').reset();
+      if (!ensureCanWrite()) return;
+      try {
+        await S.saveN8(n8);
+        updateSidebarBadges();
+        showToast(`मालमत्ता #${propNo} नमुना ८ मध्ये जतन!`, 'Saved to Namuna No. 8 register');
+        $('entryN8Form').reset();
+      } catch (err) { handleAuthError(err); }
     });
 
     // Separate Namuna 9 demand entry form bindings
@@ -1769,10 +1818,13 @@
         collection: { houseArr: 0, houseCur: 0, lightArr: 0, lightCur: 0, healthArr: 0, healthCur: 0, waterArr: 0, waterCur: 0 },
         rebate: 0, rebateOrder: '',
       };
-      await S.saveN9(n9);
-      updateSidebarBadges();
-      showToast(`मिळकत #${propNo} नमुना ९ मध्ये जतन!`, 'Saved to Namuna No. 9 register');
-      $('entryN9Form').reset();
+      if (!ensureCanWrite()) return;
+      try {
+        await S.saveN9(n9);
+        updateSidebarBadges();
+        showToast(`मिळकत #${propNo} नमुना ९ मध्ये जतन!`, 'Saved to Namuna No. 9 register');
+        $('entryN9Form').reset();
+      } catch (err) { handleAuthError(err); }
     });
 
     // Quick Receipt picker
@@ -1890,14 +1942,36 @@
     }
   }
 
-  /* -------------------- Boot -------------------- */
-  async function init() {
-    let savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('gp_loni_theme') || 'light'; } catch {}
-    applyTheme(savedTheme);
-    initPWA();
-    bindEvents();
-    await S.load();
+  /* -------------------- Login Screen & Session Boot -------------------- */
+  function showLoginScreen(errorMsg = '', infoMsg = '') {
+    $('appShell').hidden = true;
+    $('loginScreen').hidden = false;
+    $('loginSetupNotice').hidden = A.isConfigured();
+
+    const errEl = $('loginError');
+    const infoEl = $('loginInfo');
+    if (errorMsg) { errEl.textContent = errorMsg; errEl.hidden = false; }
+    else { errEl.hidden = true; }
+    if (infoMsg) { infoEl.textContent = infoMsg; infoEl.hidden = false; }
+    else { infoEl.hidden = true; }
+
+    $('loginSubmitBtn').disabled = !A.isConfigured();
+    if (A.isConfigured()) setTimeout(() => $('loginEmail')?.focus(), 60);
+  }
+
+  async function enterAuthenticatedApp() {
+    $('loginScreen').hidden = true;
+    $('appShell').hidden = false;
+    $('storageStatusMr').textContent = 'डेटा लोड होत आहे…';
+    $('storageStatusEn').textContent = 'Fetching secure records…';
+
+    try {
+      await S.load();
+    } catch (err) {
+      handleAuthError(err);
+      return;
+    }
+
     if (!S.store.n8ByProp.has(state.extractProp) && S.store.namuna8[0]) {
       state.extractProp = S.store.namuna8[0].propNo;
     }
@@ -1908,6 +1982,105 @@
     }
     updateSidebarBadges();
     renderActiveView();
+  }
+
+  function bindAuthEvents() {
+    $('togglePwdBtn')?.addEventListener('click', () => {
+      const inp = $('loginPassword');
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      $('togglePwdBtn').setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+    });
+
+    $('loginForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!A.isConfigured()) return;
+      const email = $('loginEmail').value.trim();
+      const password = $('loginPassword').value;
+      const remember = $('loginRemember').checked;
+      const errEl = $('loginError');
+      const infoEl = $('loginInfo');
+      errEl.hidden = true;
+      infoEl.hidden = true;
+
+      if (!email || !password) {
+        errEl.textContent = 'कृपया ईमेल व पासवर्ड प्रविष्ट करा. / Please enter email and password.';
+        errEl.hidden = false;
+        return;
+      }
+
+      const btn = $('loginSubmitBtn');
+      btn.disabled = true;
+      $('loginSubmitMr').textContent = 'लॉगिन होत आहे…';
+      $('loginSubmitEn').textContent = 'Signing in…';
+
+      try {
+        await A.signIn(email, password, remember);
+        $('loginPassword').value = '';
+        await enterAuthenticatedApp();
+      } catch (err) {
+        errEl.textContent = err.code === 'NOT_AUTHORIZED'
+          ? 'या खात्याला प्रवेशाची परवानगी नाही. / Account is not authorized.'
+          : 'ईमेल किंवा पासवर्ड चुकीचा आहे. / Invalid email or password.';
+        errEl.hidden = false;
+      } finally {
+        btn.disabled = false;
+        $('loginSubmitMr').textContent = 'सुरक्षित लॉगिन करा';
+        $('loginSubmitEn').textContent = 'Sign In Securely';
+      }
+    });
+
+    $('forgotPwdBtn')?.addEventListener('click', async () => {
+      if (!A.isConfigured()) return;
+      const email = $('loginEmail').value.trim();
+      const errEl = $('loginError');
+      const infoEl = $('loginInfo');
+      errEl.hidden = true;
+      if (!email) {
+        errEl.textContent = 'रीसेट लिंकसाठी प्रथम ईमेल लिहा. / Enter your email first.';
+        errEl.hidden = false;
+        $('loginEmail').focus();
+        return;
+      }
+      try {
+        await A.sendPasswordReset(email);
+        infoEl.textContent = 'तुमचे खाते असल्यास पासवर्ड रीसेट लिंक ईमेलवर पाठवली आहे. / If registered, a password reset link was sent.';
+        infoEl.hidden = false;
+      } catch {
+        errEl.textContent = 'रीसेट ईमेल पाठवता आला नाही. / Could not send reset email.';
+        errEl.hidden = false;
+      }
+    });
+
+    $('signOutBtn')?.addEventListener('click', async () => {
+      await A.signOut();
+      S.clearMemory();
+      closeSidebar();
+      showLoginScreen('', 'तुम्ही सुरक्षितपणे बाहेर पडला आहात. / Signed out safely.');
+    });
+  }
+
+  /* -------------------- Boot -------------------- */
+  async function init() {
+    let savedTheme = 'light';
+    try { savedTheme = localStorage.getItem('gp_loni_theme') || 'light'; } catch {}
+    applyTheme(savedTheme);
+    initPWA();
+    bindAuthEvents();
+    bindEvents();
+
+    if (!A.isConfigured()) {
+      showLoginScreen();
+      return;
+    }
+
+    const profile = await A.restoreSession();
+    if (!profile) {
+      showLoginScreen();
+      return;
+    }
+
+    await enterAuthenticatedApp();
   }
 
   init();

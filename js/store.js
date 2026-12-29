@@ -1,13 +1,9 @@
-/* Pure Client-Side Data Store (GitHub Pages ready — IndexedDB persistence) */
+/* Authenticated Supabase Postgres Data Store (RLS protected, paginated) */
 (function (global) {
   'use strict';
 
-  const IDB_NAME = 'gp_loni_namuna_8_9_v1';
-  const IDB_STORE = 'state';
-  const IDB_KEY = 'dataset';
-
   const store = {
-    backend: 'indexeddb',
+    backend: 'supabase',
     meta: {},
     anomalies: [],
     namuna8: [],
@@ -111,49 +107,6 @@
     for (const [p, count] of c9) if (count > 1) store.dupN9Props.add(p);
   }
 
-  function openIDB() {
-    return new Promise((resolve, reject) => {
-      if (!global.indexedDB) return reject(new Error('IndexedDB unavailable'));
-      const req = global.indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(IDB_STORE)) {
-          db.createObjectStore(IDB_STORE);
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  async function idbGet() {
-    try {
-      const db = await openIDB();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readonly');
-        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    } catch {
-      return null;
-    }
-  }
-
-  async function idbSet(data) {
-    try {
-      const db = await openIDB();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        const req = tx.objectStore(IDB_STORE).put(data, IDB_KEY);
-        req.onsuccess = () => resolve(true);
-        req.onerror = () => reject(req.error);
-      });
-    } catch {
-      return false;
-    }
-  }
-
   function snapshot() {
     return {
       meta: store.meta,
@@ -163,26 +116,50 @@
     };
   }
 
-  function applyData(data) {
-    store.backend = 'indexeddb';
-    store.meta = data.meta || {};
-    store.anomalies = Array.isArray(data.anomalies) ? data.anomalies : [];
-    store.namuna8 = Array.isArray(data.namuna8) ? data.namuna8 : [];
-    store.namuna9 = Array.isArray(data.namuna9) ? data.namuna9 : [];
-    rebuildIndexes();
+  // Fetch ALL rows across PostgREST 1000-row pages
+  async function fetchAllRows(table) {
+    const CHUNK = 1000;
+    let offset = 0;
+    const all = [];
+    while (true) {
+      const { json } = await global.SRAuth.restFetch(
+        `${table}?select=data&order=sr_no.asc,id.asc`,
+        { headers: { Range: `${offset}-${offset + CHUNK - 1}` } },
+      );
+      if (!Array.isArray(json) || json.length === 0) break;
+      for (const row of json) if (row && row.data) all.push(row.data);
+      if (json.length < CHUNK) break;
+      offset += CHUNK;
+    }
+    return all;
   }
 
   async function load() {
-    const localData = await idbGet();
-    if (localData && Array.isArray(localData.namuna8) && localData.namuna8.length > 0) {
-      applyData(localData);
-      return store;
+    if (!global.SRAuth || !global.SRAuth.isAuthenticated()) {
+      throw new Error('Authentication required');
     }
+    const [metaRes, n8Rows, n9Rows] = await Promise.all([
+      global.SRAuth.restFetch('gp_meta?id=eq.1&select=meta,anomalies&limit=1'),
+      fetchAllRows('namuna8'),
+      fetchAllRows('namuna9'),
+    ]);
 
-    const seed = global.LONI_SEED_DATA || { meta: {}, anomalies: [], namuna8: [], namuna9: [] };
-    applyData(structuredClone(seed));
-    await idbSet(snapshot());
+    const metaRow = Array.isArray(metaRes.json) ? metaRes.json[0] : null;
+    store.meta = metaRow?.meta || { villageMr: 'लोणी', villageEn: 'Loni', lgdCode: '179972', financialYear: '2024-2025' };
+    store.anomalies = Array.isArray(metaRow?.anomalies) ? metaRow.anomalies : [];
+    store.namuna8 = n8Rows;
+    store.namuna9 = n9Rows;
+    store.backend = 'supabase';
+    rebuildIndexes();
     return store;
+  }
+
+  function clearMemory() {
+    store.meta = {};
+    store.anomalies = [];
+    store.namuna8 = [];
+    store.namuna9 = [];
+    rebuildIndexes();
   }
 
   function nextSrNo(list) {
@@ -194,48 +171,77 @@
     return max + 1;
   }
 
+  async function upsertRow(table, rec) {
+    await global.SRAuth.restFetch(table, {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
+        id: rec.id,
+        sr_no: Math.round(num(rec.srNo)),
+        prop_no: String(rec.propNo || ''),
+        data: rec,
+      }),
+    });
+  }
+
+  async function deleteRow(table, id) {
+    await global.SRAuth.restFetch(`${table}?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  }
+
   async function saveN8(rec) {
+    await upsertRow('namuna8', rec);
     const idx = store.namuna8.findIndex((x) => x.id === rec.id);
     if (idx >= 0) store.namuna8[idx] = rec;
     else store.namuna8.push(rec);
     rebuildIndexes();
-    await idbSet(snapshot());
     return rec;
   }
 
   async function deleteN8(id) {
+    await deleteRow('namuna8', id);
     store.namuna8 = store.namuna8.filter((x) => x.id !== id);
     rebuildIndexes();
-    await idbSet(snapshot());
   }
 
   async function saveN9(rec) {
+    await upsertRow('namuna9', rec);
     const idx = store.namuna9.findIndex((x) => x.id === rec.id);
     if (idx >= 0) store.namuna9[idx] = rec;
     else store.namuna9.push(rec);
     rebuildIndexes();
-    await idbSet(snapshot());
     return rec;
   }
 
   async function deleteN9(id) {
+    await deleteRow('namuna9', id);
     store.namuna9 = store.namuna9.filter((x) => x.id !== id);
     rebuildIndexes();
-    await idbSet(snapshot());
   }
 
   async function importAll(payload) {
     if (!payload || !Array.isArray(payload.namuna8) || !Array.isArray(payload.namuna9)) {
       throw new Error('Invalid backup file format (missing namuna8/namuna9 arrays).');
     }
-    applyData(payload);
-    await idbSet(snapshot());
-  }
-
-  async function resetToSeed() {
-    const seed = global.LONI_SEED_DATA || { meta: {}, anomalies: [], namuna8: [], namuna9: [] };
-    applyData(structuredClone(seed));
-    await idbSet(snapshot());
+    const CHUNK = 300;
+    const n8 = payload.namuna8.map((r) => ({ id: r.id, sr_no: Math.round(num(r.srNo)), prop_no: String(r.propNo || ''), data: r }));
+    for (let i = 0; i < n8.length; i += CHUNK) {
+      await global.SRAuth.restFetch('namuna8', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(n8.slice(i, i + CHUNK)),
+      });
+    }
+    const n9 = payload.namuna9.map((r) => ({ id: r.id, sr_no: Math.round(num(r.srNo)), prop_no: String(r.propNo || ''), data: r }));
+    for (let i = 0; i < n9.length; i += CHUNK) {
+      await global.SRAuth.restFetch('namuna9', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(n9.slice(i, i + CHUNK)),
+      });
+    }
+    await load();
   }
 
   function formatINR(val, decimals = 0) {
@@ -349,13 +355,13 @@
     calcN8,
     calcN9,
     load,
+    clearMemory,
     nextSrNo,
     saveN8,
     deleteN8,
     saveN9,
     deleteN9,
     importAll,
-    resetToSeed,
     formatINR,
     formatCompactINR,
     escapeHtml,

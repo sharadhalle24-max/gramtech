@@ -1,6 +1,9 @@
-# Raw Excel workbook (contains extra non-public sheets such as GP bank/member info)
+# Raw Excel workbook & local seed files (NEVER commit real village records publicly)
 *.xlsx
 *.xls
+data/loni-data.js
+data/loni-data.json
+data/GP_Loni_Seed_Import.json
 
 # Local DB / temp files
 *.sqlite
