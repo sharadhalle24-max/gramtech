@@ -392,154 +392,84 @@
     return `${d}${m}${y}`; // DDMMYYYY (8 boxes)
   }
 
-  function renderOfficialForm() {
+  function renderAnswerSummary() {
     const d = state.data;
-    const today = todayDisplay();
-    const refHtml = state.refNo ? `<div class="a4-ref">अर्ज क्र.: ${esc(state.refNo)}</div>` : '';
+    const row = (lbl, val) => `<div class="bf-summary-row"><span>${lbl}</span><strong>${esc(val || '—')}</strong></div>`;
+    const group = (title, stepIdx, rows) => `
+      <div class="bf-summary-group">
+        <div class="bf-summary-head">
+          <span>${title}</span>
+          <button type="button" class="bf-fix-btn" data-fix-step="${stepIdx}">✎ बदला / Fix</button>
+        </div>
+        ${rows.join('')}
+      </div>
+    `;
 
     if (state.formType === 'digital_cert') {
-      $('printSheet').innerHTML = `
-        ${refHtml}
-        <div class="a4-date">दिनांक : ${today}</div>
-        <div class="a4-to">
-          <strong>प्रति,</strong>
-          <div class="indent">मा. ग्रामपंचायत अधिकारी तथा निबंधक,<br/>जन्म व मृत्यू नोंदणी,<br/><strong>ग्रामपंचायत कार्यालय लोणी,</strong> ता. उदगीर जि. लातूर</div>
-        </div>
-        <div class="a4-subject">विषय : जन्म नोंदणीचे डिजिटल प्रमाणपत्र मिळण्याबाबत...</div>
-        <p class="a4-body">
-          <strong>महोदय,</strong><br/>
-          मी, <span class="a4-blank">${esc(d.applicantName)}</span>, राहणार <strong>लोणी</strong>, आपणांस विनंती करतो / करते की, खाली नमूद केलेल्या व्यक्तीच्या जन्माची नोंद आपल्या ग्रामपंचायतीमध्ये झालेली आहे. सदर नोंदीचे डिजिटल प्रमाणपत्र मला वैयक्तिक कामासाठी आवश्यक आहे.
-        </p>
-
-        <div class="a4-sec-title">• नोंदणी तपशील :-</div>
-        <table class="a4-table">
-          <thead><tr><th class="col-sr">अ.क्र.</th><th class="col-lbl">तपशील</th><th>माहिती</th></tr></thead>
-          <tbody>
-            <tr><td class="col-sr">1</td><td class="col-lbl">व्यक्तीचे नाव</td><td class="a4-val">${esc(d.personName)}</td></tr>
-            <tr><td class="col-sr">2</td><td class="col-lbl">जन्म दिनांक</td><td class="a4-val">${esc(formatDisplayDate(d.dob))}</td></tr>
-            <tr><td class="col-sr">3</td><td class="col-lbl">जन्म ठिकाण</td><td class="a4-val">${esc(d.birthPlace)}</td></tr>
-            <tr><td class="col-sr">4</td><td class="col-lbl">नोंदणी क्रमांक (असल्यास)</td><td class="a4-val">${esc(d.regNo || '—')}</td></tr>
-            <tr><td class="col-sr">5</td><td class="col-lbl">वडिलांचे नाव</td><td class="a4-val">${esc(d.fatherName)}</td></tr>
-            <tr><td class="col-sr">6</td><td class="col-lbl">आईचे नाव</td><td class="a4-val">${esc(d.motherName)}</td></tr>
-          </tbody>
-        </table>
-
-        <div class="a4-sec-title">• अर्जदाराचा तपशील :-</div>
-        <table class="a4-table">
-          <thead><tr><th class="col-sr">अ.क्र.</th><th class="col-lbl">तपशील</th><th>माहिती</th></tr></thead>
-          <tbody>
-            <tr><td class="col-sr">1</td><td class="col-lbl">नाव</td><td class="a4-val">${esc(d.applicantName)}</td></tr>
-            <tr><td class="col-sr">2</td><td class="col-lbl">मोबाईल क्रमांक</td><td class="a4-val">${esc(d.applicantMobile)}</td></tr>
-            <tr><td class="col-sr">3</td><td class="col-lbl">आधार क्रमांक</td><td class="a4-val">${esc(d.applicantAadhar)}</td></tr>
-            <tr><td class="col-sr">4</td><td class="col-lbl">पत्ता</td><td class="a4-val">${esc(d.applicantAddress)}</td></tr>
-            <tr><td class="col-sr">5</td><td class="col-lbl">दाखला ज्या नावाने दिला जाणार आहे त्याच्याशी अर्जदाराचे नाते</td><td class="a4-val">${esc(d.relation)}</td></tr>
-          </tbody>
-        </table>
-
-        <p class="a4-body">तरी कृपया मला डिजिटल प्रमाणपत्र देण्यात यावे, ही विनंती.</p>
-        <p class="a4-tip">
-          <strong>*टीप :</strong> अर्जात नमूद केलेली माहिती व सोबत सादर केलेली कागदपत्रे खरी व बरोबर आहेत. त्यामध्ये कोणतीही माहिती असत्य, चुकीची अथवा दिशाभूल करणारी आढळून आल्यास, त्यासाठी मी स्वतः संपूर्णपणे जबाबदार राहीन व नियमानुसार होणाऱ्या कारवाईस पात्र राहीन, याची मला पूर्ण जाणीव आहे.
-        </p>
-
-        <div class="a4-signs">
-          <div class="a4-sign-box">निबंधक सही व शिक्का</div>
-          <div class="a4-sign-box">आपला विश्वासू<div class="a4-sign-sub">${esc(d.applicantName)}</div></div>
-        </div>
-      `;
+      $('bfSummaryList').innerHTML = [
+        group('नोंदणी तपशील / Registration', 0, [
+          row('व्यक्तीचे नाव', d.personName),
+          row('जन्म दिनांक', formatDisplayDate(d.dob)),
+          row('जन्म ठिकाण', d.birthPlace),
+          row('नोंदणी क्रमांक', d.regNo || '—'),
+        ]),
+        group('आई व वडिलांचे नाव / Parents', 1, [
+          row('वडिलांचे नाव', d.fatherName),
+          row('आईचे नाव', d.motherName),
+        ]),
+        group('अर्जदाराचा तपशील / Applicant', 2, [
+          row('अर्जदाराचे नाव', d.applicantName),
+          row('मोबाईल क्रमांक', d.applicantMobile),
+          row('आधार क्रमांक', d.applicantAadhar),
+          row('पत्ता', d.applicantAddress),
+          row('व्यक्तीशी नाते', d.relation),
+        ]),
+      ].join('');
     } else {
-      $('printSheet').innerHTML = `
-        ${refHtml}
-        <div class="a4-date">दिनांक : ${today}</div>
-        <div class="a4-to">
-          <strong>प्रति,</strong>
-          <div class="indent">मा. ग्रामपंचायत अधिकारी तथा निबंधक,<br/>जन्म व मृत्यू नोंदणी,<br/><strong>ग्रामपंचायत कार्यालय लोणी,</strong> ता. उदगीर जि. लातूर</div>
-        </div>
-        <div class="a4-subject">विषय : जन्म नोंदणी प्रमाण पत्र मिळणे बाबत / बाळाचे नाव समाविष्ट करणे बाबत.</div>
-        <p class="a4-body">
-          <strong>महोदय,</strong><br/>
-          मी, <span class="a4-blank">${esc(d.fatherNameMr)}</span> राहणार <strong>लोणी</strong>, लिहून देतो/देते की मला (लिंग : <strong>${esc(d.babyGender)}</strong>) अपत्य प्राप्ती झाले आहे. त्या अनुषंगाने बाळाचे नाव जन्म अहवालामध्ये / नोंदीमध्ये समाविष्ट करणे बाबत अर्ज सादर करीत आहे. अर्ज सादर करीत असताना सदर नावामध्ये किंवा नोंदणीतील इतर कोणत्याही माहितीमध्ये भविष्यात कोणताही बदल केला जाणार नाही. याची मला पूर्णतः जाणीव असून खाली नमूद केलेली माहिती अंतिम म्हणून ग्राह्य धरण्यात यावी ही विनंती.
-        </p>
-
-        <table class="a4-digit-table">
-          <tbody>
-            <tr>
-              <td colspan="2" class="lbl-main">जन्म दिनांक (DDMMYYYY)</td>
-              <td class="digit-grid digit-grid-8">${digitCells(dobDigits(d.dob), 8)}</td>
-            </tr>
-            <tr>
-              <td colspan="2" class="lbl-main">जन्म ठिकाण</td>
-              <td class="a4-val" style="text-align:center">${esc(d.birthPlace)}</td>
-            </tr>
-            <tr>
-              <td colspan="2" class="lbl-main">बाळाचे लिंग</td>
-              <td class="a4-val">मुलगा / मुलगी / तृतीय : &nbsp; <u>${esc(d.babyGender)}</u></td>
-            </tr>
-            <tr>
-              <td rowspan="2" class="lbl-main">बाळाचे नाव</td>
-              <td class="lbl-sub">(मराठी मधून)</td>
-              <td class="a4-val">${esc(d.babyNameMr)}</td>
-            </tr>
-            <tr>
-              <td class="lbl-sub">(In English)</td>
-              <td class="a4-val">${esc(d.babyNameEn)}</td>
-            </tr>
-            <tr>
-              <td rowspan="2" class="lbl-main">वडिलांचे पूर्ण नाव</td>
-              <td class="lbl-sub">(मराठी मधून)</td>
-              <td class="a4-val">${esc(d.fatherNameMr)}</td>
-            </tr>
-            <tr>
-              <td class="lbl-sub">(In English)</td>
-              <td class="a4-val">${esc(d.fatherNameEn)}</td>
-            </tr>
-            <tr>
-              <td colspan="2" class="lbl-main">वडिलांचा आधार क्र.</td>
-              <td class="digit-grid digit-grid-12">${digitCells(d.fatherAadhar, 12)}</td>
-            </tr>
-            <tr>
-              <td colspan="2" class="lbl-main">वडिलांचा संपर्क क्र.</td>
-              <td class="digit-grid digit-grid-10">${digitCells(d.fatherMobile, 10)}</td>
-            </tr>
-            <tr>
-              <td rowspan="2" class="lbl-main">आईचे पूर्ण नाव</td>
-              <td class="lbl-sub">(मराठी मधून)</td>
-              <td class="a4-val">${esc(d.motherNameMr)}</td>
-            </tr>
-            <tr>
-              <td class="lbl-sub">(In English)</td>
-              <td class="a4-val">${esc(d.motherNameEn)}</td>
-            </tr>
-            <tr>
-              <td colspan="2" class="lbl-main">आईचा आधार क्र.</td>
-              <td class="digit-grid digit-grid-12">${digitCells(d.motherAadhar, 12)}</td>
-            </tr>
-            <tr>
-              <td colspan="2" class="lbl-main">आईचा संपर्क क्र.</td>
-              <td class="digit-grid digit-grid-10">${digitCells(d.motherMobile, 10)}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p class="a4-tip" style="text-align:center;font-weight:700">
-          (टिप : किमान एक संपर्क क्र. आणि किमान एक आधार असणे आवश्यक आहे. — झेरॉक्स प्रत सोबत जोडावी)
-        </p>
-
-        <div class="a4-signs">
-          <div class="a4-sign-box">निबंधक सही व शिक्का</div>
-          <div class="a4-sign-box">अर्जदार नाव व सही<div class="a4-sign-sub">${esc(d.fatherNameMr)}</div></div>
-        </div>
-      `;
+      $('bfSummaryList').innerHTML = [
+        group('बाळाची माहिती / Baby Details', 0, [
+          row('जन्म दिनांक', formatDisplayDate(d.dob)),
+          row('जन्म ठिकाण', d.birthPlace),
+          row('बाळाचे लिंग', d.babyGender),
+          row('बाळाचे नाव (मराठी)', d.babyNameMr),
+          row('बाळाचे नाव (English)', d.babyNameEn),
+        ]),
+        group('वडिलांची माहिती / Father', 1, [
+          row('नाव (मराठी)', d.fatherNameMr),
+          row('नाव (English)', d.fatherNameEn),
+          row('आधार क्रमांक', d.fatherAadhar || '—'),
+          row('संपर्क क्रमांक', d.fatherMobile || '—'),
+        ]),
+        group('आईची माहिती / Mother', 2, [
+          row('नाव (मराठी)', d.motherNameMr),
+          row('नाव (English)', d.motherNameEn),
+          row('आधार क्रमांक', d.motherAadhar || '—'),
+          row('संपर्क क्रमांक', d.motherMobile || '—'),
+        ]),
+      ].join('');
     }
+
+    $('bfSummaryList').querySelectorAll('[data-fix-step]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.stepIndex = Number(b.dataset.fixStep);
+        $('step-review').hidden = true;
+        $('bfForm').hidden = false;
+        renderStep();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
   }
 
   function showReview() {
     $('bfForm').hidden = true;
     $('step-review').hidden = false;
-    $('printPreviewWrap').hidden = false;
+    $('printPreviewWrap').hidden = true; // customer sees clean mobile summary, NOT print sheet!
+    $('bfSummaryList').hidden = false;
     $('bfConfirmBox').hidden = false;
     $('bfConfirmCheck').checked = false;
     $('bfSavePrintBtn').disabled = true;
-    renderOfficialForm();
+    $('bfSavePrintBtn').textContent = '✓ खात्री करून अर्ज पाठवा';
+    renderAnswerSummary();
     updateProgress();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -663,38 +593,38 @@
     const banEl = $('bfSavedBanner');
     errEl.hidden = true;
 
-    if (!state.saved) {
-      if (!$('bfConfirmCheck').checked) {
-        errEl.textContent = 'कृपया प्रथम माहिती अचूक असल्याची खात्री चेकबॉक्स निवडा / Please tick the confirmation checkbox first.';
-        errEl.hidden = false;
-        return;
-      }
-      if (!confirm('सर्व माहिती अंतिम आहे का? जतन केल्यानंतर प्रिंट सुरू होईल.\nConfirm saving this application and opening Print?')) {
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = 'जतन होत आहे… / Saving…';
-      try {
-        const refNo = await saveToSupabase();
-        state.saved = true;
-        renderOfficialForm(); // stamp ref_no onto print sheet!
-        banEl.innerHTML = `<strong>अर्ज यशस्वीरित्या जतन झाला!</strong> अर्ज क्र.: <strong>${esc(refNo)}</strong><br/><span style="font-size:11.5px">Saved securely to Gram Panchayat Loni office. Printing now…</span>`;
-        banEl.hidden = false;
-        $('bfConfirmBox').hidden = true;
-        $('bfNewBtn').hidden = false;
-        $('bfEditBtn').hidden = true;
-        btn.textContent = 'पुन्हा प्रिंट करा / Print Again';
-      } catch (err) {
-        errEl.textContent = err?.message || 'अर्ज जतन करता आला नाही / Could not save. Check internet connection.';
-        errEl.hidden = false;
-        btn.disabled = !$('bfConfirmCheck').checked;
-        btn.textContent = '✓ खात्री करून जतन व प्रिंट';
-        return;
-      } finally {
-        btn.disabled = false;
-      }
+    if (state.saved) return;
+    if (!$('bfConfirmCheck').checked) {
+      errEl.textContent = 'कृपया प्रथम माहिती अचूक असल्याची खात्री चेकबॉक्स निवडा / Please tick the confirmation checkbox first.';
+      errEl.hidden = false;
+      return;
     }
-    setTimeout(() => window.print(), 200);
+    if (!confirm('सर्व माहिती अंतिम आहे का? अर्ज ग्रामपंचायत कार्यालयात सादर केला जाईल.\nSubmit this application to Gram Panchayat Loni office?')) {
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'सादर होत आहे… / Submitting…';
+    try {
+      const refNo = await saveToSupabase();
+      state.saved = true;
+      $('bfReviewTitle').textContent = 'अर्ज यशस्वीरित्या सादर झाला! ✓';
+      $('bfReviewSub').textContent = 'तुमचा अर्ज ग्रामपंचायत कार्यालयात जतन झाला आहे. पुढील पडताळणी, दुरुस्ती व प्रिंट कार्यालयीन कर्मचारी करतील.';
+      banEl.innerHTML = `<strong>अर्ज क्रमांक (Reference No.): ${esc(refNo)}</strong><br/><span style="font-size:12px">Your application has been sent to Gram Panchayat Loni office. Staff will verify, edit if needed, and print the official form. Please note your Reference No.</span>`;
+      banEl.hidden = false;
+      $('bfSummaryList').hidden = true;
+      $('bfConfirmBox').hidden = true;
+      $('bfEditBtn').hidden = true;
+      $('bfSavePrintBtn').hidden = true;
+      $('bfNewBtn').hidden = false;
+      $('printPreviewWrap').hidden = true; // hide form print preview after submit
+      $('bfProgressBar').style.width = '100%';
+      $('bfProgressText').textContent = 'पूर्ण / Submitted';
+    } catch (err) {
+      errEl.textContent = err?.message || 'अर्ज जतन करता आला नाही / Could not save. Check internet connection.';
+      errEl.hidden = false;
+      btn.disabled = !$('bfConfirmCheck').checked;
+      btn.textContent = '✓ खात्री करून अर्ज सादर करा / Submit';
+    }
   });
 
   $('bfNewBtn').addEventListener('click', () => {

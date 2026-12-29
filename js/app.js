@@ -1810,13 +1810,7 @@
     $('tbodyBirths').querySelectorAll('[data-birth-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const rec = cachedBirths.find((x) => x.id === btn.dataset.birthView);
-        if (!rec) return;
-        const p = rec.payload || {};
-        const rows = Object.entries(p).map(([k, v]) => `<tr><th style="text-align:left;width:190px;background:var(--surface-alt)">${esc(k)}</th><td style="text-align:left">${esc(v || '—')}</td></tr>`).join('');
-        openModal(`अर्ज क्र. ${rec.ref_no}`, rec.form_type === 'digital_cert' ? 'Digital Birth Certificate Application' : 'Add Baby Name Application', `
-          <table class="collect-table" style="min-width:0"><tbody>${rows}</tbody></table>
-          <div class="form-actions"><button type="button" id="bv_close" class="btn btn-secondary">बंद करा / Close</button></div>
-        `, (root) => root.querySelector('#bv_close').addEventListener('click', closeModal));
+        if (rec) openBirthAppModal(rec, 'preview');
       });
     });
 
@@ -1831,6 +1825,145 @@
         } catch (err) { handleAuthError(err); }
       });
     });
+  }
+
+  function openBirthAppModal(rec, initialTab = 'preview') {
+    const isDigital = rec.form_type === 'digital_cert';
+    const fieldsDef = isDigital
+      ? [
+          ['personName', 'व्यक्तीचे नाव', 'Person Name', 'text'],
+          ['dob', 'जन्म दिनांक', 'Date of Birth', 'date'],
+          ['birthPlace', 'जन्म ठिकाण', 'Place of Birth', 'text'],
+          ['regNo', 'नोंदणी क्रमांक', 'Reg. No. (optional)', 'text'],
+          ['fatherName', 'वडिलांचे नाव', 'Father Name', 'text'],
+          ['motherName', 'आईचे नाव', 'Mother Name', 'text'],
+          ['applicantName', 'अर्जदाराचे नाव', 'Applicant Name', 'text'],
+          ['applicantMobile', 'मोबाईल क्रमांक (१० अंकी)', 'Mobile (10 digits)', 'text'],
+          ['applicantAadhar', 'आधार क्रमांक (१२ अंकी)', 'Aadhaar (12 digits)', 'text'],
+          ['applicantAddress', 'पत्ता', 'Address', 'text'],
+          ['relation', 'अर्जदाराचे नाते', 'Relation', 'text'],
+        ]
+      : [
+          ['dob', 'जन्म दिनांक', 'Baby Date of Birth', 'date'],
+          ['birthPlace', 'जन्म ठिकाण', 'Place of Birth', 'text'],
+          ['babyGender', 'बाळाचे लिंग', 'Gender (मुलगा / मुलगी / तृतीय)', 'text'],
+          ['babyNameMr', 'बाळाचे नाव (मराठी)', 'Baby Name (Marathi)', 'text'],
+          ['babyNameEn', 'बाळाचे नाव (English)', 'Baby Name (English)', 'text'],
+          ['fatherNameMr', 'वडिलांचे नाव (मराठी)', 'Father Name (Marathi)', 'text'],
+          ['fatherNameEn', 'वडिलांचे नाव (English)', 'Father Name (English)', 'text'],
+          ['fatherAadhar', 'वडिलांचा आधार क्र.', 'Father Aadhaar (12 digits)', 'text'],
+          ['fatherMobile', 'वडिलांचा संपर्क क्र.', 'Father Mobile (10 digits)', 'text'],
+          ['motherNameMr', 'आईचे नाव (मराठी)', 'Mother Name (Marathi)', 'text'],
+          ['motherNameEn', 'आईचे नाव (English)', 'Mother Name (English)', 'text'],
+          ['motherAadhar', 'आईचा आधार क्र.', 'Mother Aadhaar (12 digits)', 'text'],
+          ['motherMobile', 'आईचा संपर्क क्र.', 'Mother Mobile (10 digits)', 'text'],
+        ];
+
+    const renderBody = (tab) => {
+      const tabsHtml = A.canWrite() ? `
+        <div class="modal-tabs" role="tablist">
+          <button type="button" class="modal-tab${tab === 'preview' ? ' active' : ''}" data-btab="preview">अधिकृत फॉर्म व प्रिंट / Official A4 Preview</button>
+          <button type="button" class="modal-tab${tab === 'edit' ? ' active' : ''}" data-btab="edit">संपादन / Edit Details</button>
+        </div>
+      ` : '';
+
+      if (tab === 'preview') {
+        const html = window.BirthPrint.renderOfficialBirthHtml(rec.form_type, rec.payload || {}, {
+          refNo: rec.ref_no,
+          createdAt: rec.created_at,
+        });
+        return `
+          ${tabsHtml}
+          <div style="overflow-x:auto;margin-bottom:14px">
+            <div class="a4-sheet" style="min-width:650px">${html}</div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="ba_close" class="btn btn-secondary">बंद करा / Close</button>
+            <button type="button" id="ba_print" class="btn btn-primary">प्रिंट करा / Print Official A4</button>
+          </div>
+        `;
+      }
+
+      const p = rec.payload || {};
+      return `
+        ${tabsHtml}
+        <form id="ba_editForm" class="form-section" style="gap:12px">
+          <div class="form-grid grid-2">
+            ${fieldsDef.map(([k, mr, en, type]) => `
+              <label class="field">
+                <span class="label-bi"><span class="mr">${mr}</span><span class="en">${en}</span></span>
+                <input name="${k}" type="${type}" value="${esc(p[k] || '')}" />
+              </label>
+            `).join('')}
+          </div>
+          <div class="form-actions">
+            <button type="button" id="ba_close" class="btn btn-secondary">रद्द करा / Cancel</button>
+            <button type="submit" id="ba_save" class="btn btn-primary">बदल जतन करा / Save Changes</button>
+          </div>
+        </form>
+      `;
+    };
+
+    const mount = (root, tab) => {
+      root.querySelectorAll('[data-btab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          root.innerHTML = renderBody(b.dataset.btab);
+          mount(root, b.dataset.btab);
+        });
+      });
+      root.querySelector('#ba_close')?.addEventListener('click', closeModal);
+      root.querySelector('#ba_print')?.addEventListener('click', () => {
+        const sheet = $('adminBirthPrintSheet');
+        sheet.innerHTML = `<div class="a4-sheet">${window.BirthPrint.renderOfficialBirthHtml(rec.form_type, rec.payload || {}, {
+          refNo: rec.ref_no,
+          createdAt: rec.created_at,
+        })}</div>`;
+        document.body.classList.add('printing-birth-form');
+        setTimeout(() => {
+          window.print();
+          document.body.classList.remove('printing-birth-form');
+        }, 120);
+      });
+      root.querySelector('#ba_editForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!ensureCanWrite()) return;
+        const form = e.target;
+        const updatedPayload = { ...(rec.payload || {}) };
+        for (const [k] of fieldsDef) {
+          updatedPayload[k] = form[k].value.trim();
+        }
+        const applicantName = isDigital ? updatedPayload.applicantName : updatedPayload.fatherNameMr;
+        const subjectName = isDigital ? updatedPayload.personName : `${updatedPayload.babyNameMr} (${updatedPayload.babyNameEn})`;
+        const mobile = isDigital ? updatedPayload.applicantMobile : (updatedPayload.fatherMobile || updatedPayload.motherMobile);
+
+        try {
+          await A.restFetch(`birth_applications?id=eq.${encodeURIComponent(rec.id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              applicant_name: applicantName,
+              subject_name: subjectName,
+              mobile,
+              payload: updatedPayload,
+            }),
+          });
+          rec.payload = updatedPayload;
+          rec.applicant_name = applicantName;
+          rec.subject_name = subjectName;
+          rec.mobile = mobile;
+          showToast('अर्ज अद्ययावत झाला!', `Saved changes for ${rec.ref_no}`);
+          root.innerHTML = renderBody('preview');
+          mount(root, 'preview');
+          renderBirthsView();
+        } catch (err) { handleAuthError(err); }
+      });
+    };
+
+    openModal(
+      `अर्ज क्र. ${rec.ref_no}`,
+      isDigital ? 'Digital Birth Certificate — Admin View, Edit & Print' : 'Add Baby Name — Admin View, Edit & Print',
+      renderBody(initialTab),
+      (root) => mount(root, initialTab),
+    );
   }
 
   /* -------------------- View 6: Admin-Only User Management -------------------- */

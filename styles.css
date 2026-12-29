@@ -1556,6 +1556,58 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
   white-space: nowrap;
 }
 
+/* Official A4 Birth Form Print Preview (shared in Admin Modal + Print Output) */
+.admin-birth-print-sheet { display: none; }
+.a4-sheet {
+  background: #ffffff;
+  color: #000000;
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 12mm 14mm;
+  border: 1px solid #d4d4d4;
+  font-size: 13.5px;
+  line-height: 1.58;
+  position: relative;
+}
+.a4-ref { position: absolute; top: 7mm; left: 14mm; font-size: 11px; color: #444; font-weight: 600; }
+.a4-date { text-align: right; font-weight: 700; margin-bottom: 10px; font-size: 14px; }
+.a4-to { margin-bottom: 10px; }
+.a4-to .indent { padding-left: 32px; }
+.a4-subject { margin: 12px 0 14px; padding-left: 32px; font-weight: 700; }
+.a4-body { margin: 0 0 12px; text-align: justify; }
+.a4-blank { display: inline-block; min-width: 140px; border-bottom: 1px solid #000; padding: 0 6px; font-weight: 700; text-align: center; }
+.a4-sec-title { margin: 13px 0 6px; font-weight: 700; font-size: 14px; }
+.a4-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+.a4-table th, .a4-table td { border: 1.2px solid #000; padding: 6px 8px; vertical-align: middle; }
+.a4-table th { text-align: left; font-weight: 700; background: #f4f4f4; }
+.a4-table .col-sr { width: 40px; text-align: center; }
+.a4-table .col-lbl { width: 210px; font-weight: 600; }
+.a4-val { font-weight: 700; }
+.a4-digit-table { width: 100%; border-collapse: collapse; margin: 12px 0 10px; font-size: 12.5px; }
+.a4-digit-table td { border: 1.2px solid #000; padding: 5px 6px; vertical-align: middle; }
+.a4-digit-table .lbl-main { width: 98px; font-weight: 700; text-align: center; }
+.a4-digit-table .lbl-sub { width: 86px; font-size: 11.5px; text-align: center; font-weight: 600; }
+.digit-grid { display: grid; gap: 0; padding: 0 !important; }
+.digit-grid-8 { grid-template-columns: repeat(8, 1fr); }
+.digit-grid-12 { grid-template-columns: repeat(12, 1fr); }
+.digit-grid-10 { grid-template-columns: repeat(10, 1fr); }
+.digit-cell { border-right: 1px solid #000; height: 26px; display: grid; place-items: center; font-weight: 700; font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+.digit-cell:last-child { border-right: 0; }
+.a4-tip { font-size: 11.5px; margin-top: 10px; line-height: 1.5; }
+.a4-signs { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 38px; font-weight: 700; font-size: 13.5px; }
+.a4-sign-box { text-align: center; min-width: 150px; }
+.a4-sign-sub { font-size: 11.5px; font-weight: 600; margin-top: 2px; }
+
+body.printing-birth-form .app-shell,
+body.printing-birth-form .modal-overlay { display: none !important; }
+body.printing-birth-form .admin-birth-print-sheet { display: block !important; }
+body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
+  border: 0 !important;
+  padding: 6mm 8mm !important;
+  max-width: none !important;
+}
+
 /* Crisp Print Stylesheet */
 @media print {
   body { background: #fff !important; color: #000 !important; }

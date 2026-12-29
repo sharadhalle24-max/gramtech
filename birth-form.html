@@ -69,18 +69,20 @@
         </div>
       </form>
 
-      <!-- Review & Print Step -->
+      <!-- Review & Submit Step (Customer checks answers & fixes typos before sending to Admin!) -->
       <section id="step-review" class="bf-step" hidden>
         <div class="bf-review-head">
-          <h2>अंतिम पडताळणी व प्रिंट (Final Preview)</h2>
-          <p>खालील अधिकृत अर्जातील सर्व माहिती काळजीपूर्वक तपासा. सर्व बरोबर असल्यास खात्री करून जतन व प्रिंट करा.</p>
+          <h2 id="bfReviewTitle">अंतिम पडताळणी — तुम्ही भरलेली माहिती</h2>
+          <p id="bfReviewSub">कोणतीही स्पेलिंग किंवा नंबर चूक असल्यास संबंधित विभागापुढील <strong>बदला</strong> बटण दाबा.</p>
         </div>
+
+        <div id="bfSummaryList" class="bf-summary-list"></div>
 
         <label id="bfConfirmBox" class="bf-confirm-box">
           <input id="bfConfirmCheck" type="checkbox" />
           <span>
-            <strong>मी खात्री करतो / करते की</strong> वरील अर्जातील सर्व माहिती खरी व अचूक आहे आणि भविष्यात बदलाबाबत मला पूर्ण जाणीव आहे.
-            <small>I have reviewed the preview below and confirm all details are true and correct.</small>
+            <strong>होय, मी सर्व माहिती तपासली आहे</strong> व ती अचूक आहे. हा अर्ज ग्रामपंचायत कार्यालयात पाठवा.
+            <small>I checked all answers above and want to submit to GP Loni admin.</small>
           </span>
         </label>
 
@@ -88,9 +90,9 @@
         <div id="bfSaveError" class="bf-error" role="alert" hidden></div>
 
         <div class="bf-review-actions">
-          <button type="button" id="bfEditBtn" class="bf-btn bf-btn-ghost">✎ बदला / Edit</button>
-          <button type="button" id="bfSavePrintBtn" class="bf-btn bf-btn-primary" disabled>✓ खात्री करून जतन व प्रिंट</button>
-          <button type="button" id="bfNewBtn" class="bf-btn bf-btn-ghost" hidden>+ नवीन अर्ज / New Form</button>
+          <button type="button" id="bfEditBtn" class="bf-btn bf-btn-ghost">✎ चूक सुधारा / Edit Info</button>
+          <button type="button" id="bfSavePrintBtn" class="bf-btn bf-btn-primary" disabled>✓ खात्री करून अर्ज पाठवा</button>
+          <button type="button" id="bfNewBtn" class="bf-btn bf-btn-primary" hidden>+ नवीन अर्ज भरा / New Form</button>
         </div>
       </section>
     </main>
