@@ -187,6 +187,20 @@
             <span class="en">Print Extract (8 or 9)</span>
           </span>
         </button>
+
+        <button id="navUsersBtn" class="nav-item" data-view="users" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">वापरकर्ता व्यवस्थापन</span>
+            <span class="en">User Management (Admin)</span>
+          </span>
+          <span id="navCountUsers" class="nav-badge">—</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -785,6 +799,38 @@
           </div>
 
           <div id="extractSheet" class="extract-sheet"></div>
+        </section>
+
+        <!-- View 6: Admin-Only User Management -->
+        <section id="view-users" class="view" aria-label="वापरकर्ता व्यवस्थापन / User Management">
+          <div id="kpiStripUsers" class="kpi-strip-panel"></div>
+
+          <div class="panel">
+            <header class="panel-header">
+              <div class="bi">
+                <h2 class="mr">अधिकृत वापरकर्ते व अधिकार</h2>
+                <p class="en">Manage staff accounts &amp; roles — Admin (Full), Operator (Add/Edit), Viewer (Read-Only)</p>
+              </div>
+              <button id="addUserBtn" class="btn btn-primary btn-sm" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span class="bi"><span class="mr">नवीन वापरकर्ता</span><span class="en">Add User</span></span>
+              </button>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table" style="min-width:760px">
+                <thead>
+                  <tr>
+                    <th class="col-owner"><div class="th-bi"><span class="mr">वापरकर्ता</span><span class="en">Staff Member</span></div></th>
+                    <th><div class="th-bi"><span class="mr">अधिकार (रोल)</span><span class="en">Access Role</span></div></th>
+                    <th class="col-status"><div class="th-bi"><span class="mr">स्थिती</span><span class="en">Status</span></div></th>
+                    <th><div class="th-bi"><span class="mr">नोंद दिनांक</span><span class="en">Created</span></div></th>
+                    <th class="col-actions" style="width:230px"><div class="th-bi"><span class="mr">कृती</span><span class="en">Actions</span></div></th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyUsers"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
       </main>
     </div>

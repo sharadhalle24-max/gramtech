@@ -1528,6 +1528,34 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
   color: var(--text-muted);
 }
 
+/* Read-Only / Role pills in User Management */
+.role-select {
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.role-select:disabled { opacity: 0.55; cursor: not-allowed; }
+.readonly-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--sky-bg);
+  border: 1px solid var(--sky-border);
+  color: var(--sky-text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Crisp Print Stylesheet */
 @media print {
   body { background: #fff !important; color: #000 !important; }

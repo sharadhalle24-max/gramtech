@@ -29,6 +29,7 @@
     namuna9: { mr: 'नमुना नं. ९ — मागणी, वसुली व बाकी नोंदवही', en: 'Namuna No. 9 — Demand, Collection, Rebate & Balance Register' },
     entry: { mr: 'स्वतंत्र डेटा नोंदणी (न.८ / न.९)', en: 'Separate Data Entry — Namuna No. 8 | Namuna No. 9' },
     extract: { mr: 'स्वतंत्र उतारा व प्रिंट (न.८ / न.९)', en: 'Printable Bilingual Extract — Namuna No. 8 or Namuna No. 9' },
+    users: { mr: 'वापरकर्ता व्यवस्थापन', en: 'Admin User Management & Access Roles' },
   };
 
   /* -------------------- Utilities -------------------- */
@@ -219,7 +220,28 @@
       case 'namuna9': renderNamuna9(); break;
       case 'entry': renderEntryView(); break;
       case 'extract': renderExtract(); break;
+      case 'users': renderUsersView(); break;
     }
+  }
+
+  function applyRoleUI() {
+    const canWrite = A.canWrite();
+    const isAdmin = A.isAdmin();
+
+    // Hide write/entry controls for Read-Only (viewer) role
+    const navEntry = document.querySelector('.nav-item[data-view="entry"]');
+    if (navEntry) navEntry.hidden = !canWrite;
+    if ($('quickAddBtn')) $('quickAddBtn').hidden = !canWrite;
+    if ($('quickReceiptBtn')) $('quickReceiptBtn').hidden = !canWrite;
+    if ($('addN8Btn')) $('addN8Btn').hidden = !canWrite;
+    if ($('addN9Btn')) $('addN9Btn').hidden = !canWrite;
+
+    // Show User Management tab strictly to admins
+    if ($('navUsersBtn')) $('navUsersBtn').hidden = !isAdmin;
+
+    // Show subtle Read-Only badge next to breadcrumb if viewer
+    if (state.view === 'entry' && !canWrite) state.view = 'dashboard';
+    if (state.view === 'users' && !isAdmin) state.view = 'dashboard';
   }
 
   function updateSidebarBadges() {
@@ -234,10 +256,12 @@
     const profile = A.state.profile;
     if (profile) {
       const name = profile.display_name || profile.email || 'Officer';
+      const roleLabel = profile.role === 'admin' ? 'ADMIN' : profile.role === 'operator' ? 'OPERATOR' : 'READ-ONLY';
       if ($('operatorName')) $('operatorName').textContent = name;
-      if ($('operatorRole')) $('operatorRole').textContent = `${profile.email} · ${profile.role.toUpperCase()}`;
+      if ($('operatorRole')) $('operatorRole').textContent = `${profile.email} · ${roleLabel}`;
       if ($('operatorAvatar')) $('operatorAvatar').textContent = name.slice(0, 2).toUpperCase();
     }
+    applyRoleUI();
   }
 
   function openSidebar() {
@@ -382,7 +406,13 @@
       : `<div class="empty-cell">सर्व कर वसुली पूर्ण आहे! / All taxes collected!</div>`;
 
     $('topDefaulters').querySelectorAll('[data-open-n9]').forEach((btn) => {
-      btn.addEventListener('click', () => openN9Modal(btn.dataset.openN9, 'collect'));
+      btn.addEventListener('click', () => {
+        if (A.canWrite()) openN9Modal(btn.dataset.openN9, 'collect');
+        else {
+          const rec = S.store.namuna9.find((x) => x.id === btn.dataset.openN9);
+          if (rec) setView('extract', { extractProp: rec.propNo, extractMode: 'n9' });
+        }
+      });
     });
 
     // Data Quality Audit Panel
@@ -565,7 +595,7 @@
           <td class="col-contact">${aadharCell}</td>
           <td class="col-actions">
             <div class="row-actions">
-              <button class="act-btn act-primary" type="button" data-edit-n8="${esc(r.id)}">संपादन<br><small>Edit</small></button>
+              ${A.canWrite() ? `<button class="act-btn act-primary" type="button" data-edit-n8="${esc(r.id)}">संपादन<br><small>Edit</small></button>` : ''}
               <button class="act-btn" type="button" data-print-prop="${esc(r.propNo)}" title="Print Extract">उतारा<br><small>Print</small></button>
             </div>
           </td>
@@ -734,8 +764,8 @@
           <td class="col-status">${statusBadge(c.status)}</td>
           <td class="col-actions">
             <div class="row-actions">
-              <button class="act-btn act-primary" type="button" data-collect-n9="${esc(r.id)}">वसुली<br><small>Collect</small></button>
-              <button class="act-btn" type="button" data-edit-n9="${esc(r.id)}">मागणी<br><small>Edit</small></button>
+              ${A.canWrite() ? `<button class="act-btn act-primary" type="button" data-collect-n9="${esc(r.id)}">वसुली<br><small>Collect</small></button>` : ''}
+              ${A.canWrite() ? `<button class="act-btn" type="button" data-edit-n9="${esc(r.id)}">मागणी<br><small>Edit</small></button>` : ''}
               <button class="act-btn" type="button" data-print-prop="${esc(r.propNo)}">उतारा<br><small>Print</small></button>
             </div>
           </td>
@@ -1500,14 +1530,14 @@
           <button type="button" id="exp_json" class="btn btn-secondary"><span class="bi"><span class="mr">बॅकअप डाऊनलोड</span><span class="en">Save Backup (.json)</span></span></button>
         </div>
 
-        <div class="export-card">
+        <div class="export-card" ${A.canWrite() ? '' : 'style="opacity:0.6"'}>
           <div>
             <span class="mr">बॅकअप रिस्टोअर करा</span>
-            <span class="en">Restore from Backup JSON</span>
+            <span class="en">Restore from Backup JSON${A.canWrite() ? '' : ' (Admin/Operator only)'}</span>
             <p>पूर्वीचा JSON बॅकअप परत लोड करा.</p>
           </div>
-          <label class="btn btn-secondary" style="cursor:pointer">
-            <input id="imp_json" type="file" accept=".json,application/json" hidden />
+          <label class="btn btn-secondary" style="cursor:${A.canWrite() ? 'pointer' : 'not-allowed'}">
+            <input id="imp_json" type="file" accept=".json,application/json" hidden ${A.canWrite() ? '' : 'disabled'} />
             <span class="bi"><span class="mr">फाईल निवडा</span><span class="en">Choose .json File</span></span>
           </label>
         </div>
@@ -1563,6 +1593,209 @@
     });
   }
 
+  /* -------------------- View 6: Admin-Only User Management -------------------- */
+  let cachedUsers = [];
+
+  async function renderUsersView() {
+    if (!A.isAdmin()) return;
+    $('tbodyUsers').innerHTML = `<tr><td colspan="5" class="empty-cell">वापरकर्ते लोड होत आहेत… / Loading staff accounts…</td></tr>`;
+    try {
+      const res = await A.adminAction({ action: 'list' });
+      cachedUsers = Array.isArray(res.users) ? res.users : [];
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      $('tbodyUsers').innerHTML = `<tr><td colspan="5" class="empty-cell">${esc(err.message || 'Could not load users')}</td></tr>`;
+      return;
+    }
+
+    const adminCnt = cachedUsers.filter((u) => u.role === 'admin' && u.active).length;
+    const opCnt = cachedUsers.filter((u) => u.role === 'operator' && u.active).length;
+    const viewCnt = cachedUsers.filter((u) => u.role === 'viewer' && u.active).length;
+    const totalCnt = cachedUsers.length;
+    if ($('navCountUsers')) $('navCountUsers').textContent = String(totalCnt);
+
+    $('kpiStripUsers').innerHTML = `<div class="kpi-grid">
+      ${pastelCardHtml({ tone: 'rose', iconSvg: ICONS.bell, titleMr: 'अॅडमिन', titleEn: 'Admin (Full + Delete)', countLabel: `सक्रिय: ${adminCnt}`, valText: 'Full Access' })}
+      ${pastelCardHtml({ tone: 'sun', iconSvg: ICONS.clock, titleMr: 'ऑपरेटर', titleEn: 'Operator (Add / Edit)', countLabel: `सक्रिय: ${opCnt}`, valText: 'Data Entry' })}
+      ${pastelCardHtml({ tone: 'sky', iconSvg: ICONS.file, titleMr: 'दर्शक (वाचन)', titleEn: 'Viewer (Read-Only)', countLabel: `सक्रिय: ${viewCnt}`, valText: 'View Only' })}
+      ${pastelCardHtml({ tone: 'mint', iconSvg: ICONS.check, titleMr: 'एकूण खाती', titleEn: 'Total Staff Accounts', countLabel: `नोंदी: ${totalCnt}`, valText: 'Protected RLS' })}
+    </div>`;
+
+    const myId = A.state.profile?.user_id;
+    $('tbodyUsers').innerHTML = cachedUsers.length ? cachedUsers.map((u) => {
+      const isMe = u.user_id === myId;
+      const dateStr = u.created_at ? new Date(u.created_at).toLocaleDateString('en-IN') : '—';
+      const statusHtml = u.active
+        ? `<span class="badge badge-paid"><span>सक्रिय</span><span class="en">Active</span></span>`
+        : `<span class="badge badge-flag"><span>बंद</span><span class="en">Disabled</span></span>`;
+      return `
+        <tr class="${u.active ? '' : 'is-flagged'}">
+          <td class="col-owner">
+            <div class="owner-with-avatar">
+              ${avatarBadge(u.display_name, u.email, u.user_id)}
+              ${biCell((u.display_name || u.email) + (isMe ? ' (तुम्ही)' : ''), u.email)}
+            </div>
+          </td>
+          <td>
+            <select class="role-select" data-user-role="${esc(u.user_id)}" ${isMe ? 'disabled title="Cannot change own role"' : ''}>
+              <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Viewer · फक्त पाहणे (Read-Only)</option>
+              <option value="operator" ${u.role === 'operator' ? 'selected' : ''}>Operator · नोंद व वसुली</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin · पूर्ण अधिकार</option>
+            </select>
+          </td>
+          <td class="col-status">${statusHtml}</td>
+          <td style="white-space:nowrap;font-size:12px;color:var(--text-muted)">${esc(dateStr)}</td>
+          <td class="col-actions">
+            <div class="row-actions">
+              <button class="act-btn" type="button" data-user-pwd="${esc(u.user_id)}" data-user-email="${esc(u.email)}">पासवर्ड<br><small>Reset</small></button>
+              ${isMe ? '' : `<button class="act-btn act-primary" type="button" data-user-toggle="${esc(u.user_id)}" data-next-active="${u.active ? '0' : '1'}">${u.active ? 'बंद करा<br><small>Disable</small>' : 'सुरू करा<br><small>Enable</small>'}</button>`}
+              ${isMe ? '' : `<button class="act-btn" type="button" style="color:var(--rose-text);border-color:var(--rose-border)" data-user-del="${esc(u.user_id)}" data-user-email="${esc(u.email)}">हटवा<br><small>Delete</small></button>`}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('') : `<tr><td colspan="5" class="empty-cell">कोणतेही वापरकर्ते नाहीत / No users found.</td></tr>`;
+
+    $('tbodyUsers').querySelectorAll('[data-user-role]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        try {
+          await A.adminAction({ action: 'update', user_id: sel.dataset.userRole, role: sel.value });
+          showToast('अधिकार अद्ययावत झाला!', `Role updated to ${sel.value.toUpperCase()}`);
+          renderUsersView();
+        } catch (err) {
+          handleAuthError(err);
+          renderUsersView();
+        }
+      });
+    });
+
+    $('tbodyUsers').querySelectorAll('[data-user-toggle]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const nextActive = btn.dataset.nextActive === '1';
+        try {
+          await A.adminAction({ action: 'update', user_id: btn.dataset.userToggle, active: nextActive });
+          showToast(nextActive ? 'खाते सुरू केले' : 'खाते बंद केले', nextActive ? 'User enabled' : 'User disabled', nextActive ? 'ok' : 'warn');
+          renderUsersView();
+        } catch (err) { handleAuthError(err); }
+      });
+    });
+
+    $('tbodyUsers').querySelectorAll('[data-user-pwd]').forEach((btn) => {
+      btn.addEventListener('click', () => openResetPwdModal(btn.dataset.userPwd, btn.dataset.userEmail));
+    });
+
+    $('tbodyUsers').querySelectorAll('[data-user-del]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const email = btn.dataset.userEmail;
+        if (!confirm(`${email} हे खाते कायमचे हटवायचे का?\nPermanently delete user ${email}?`)) return;
+        try {
+          await A.adminAction({ action: 'delete', user_id: btn.dataset.userDel });
+          showToast('वापरकर्ता हटवला', `Deleted ${email}`, 'warn');
+          renderUsersView();
+        } catch (err) { handleAuthError(err); }
+      });
+    });
+  }
+
+  function openAddUserModal() {
+    const body = `
+      <form id="addUserForm" class="form-section" style="gap:14px">
+        <div class="form-grid grid-2">
+          <label class="field">
+            <span class="label-bi"><span class="mr">पूर्ण नाव *</span><span class="en">Display Name</span></span>
+            <input name="display_name" type="text" required placeholder="उदा. लिपिक / ग्रामसेवक" />
+          </label>
+          <label class="field">
+            <span class="label-bi"><span class="mr">अधिकार (रोल) *</span><span class="en">Access Role</span></span>
+            <select name="role">
+              <option value="viewer">Viewer · फक्त पाहणे (Read-Only)</option>
+              <option value="operator">Operator · नोंद व वसुली (Add / Edit)</option>
+              <option value="admin">Admin · पूर्ण अधिकार (Full Access)</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid grid-2">
+          <label class="field">
+            <span class="label-bi"><span class="mr">ईमेल आयडी *</span><span class="en">Email Address</span></span>
+            <input name="email" type="email" required placeholder="staff@example.com" />
+          </label>
+          <label class="field">
+            <span class="label-bi"><span class="mr">पासवर्ड (किमान ८ अक्षरे) *</span><span class="en">Password (min 8 characters)</span></span>
+            <input name="password" type="password" required minlength="8" placeholder="Strong password" />
+          </label>
+        </div>
+        <div class="audit-item tone-info" style="margin-top:2px">
+          <div>
+            <div class="mr">Viewer (Read-Only) म्हणजे काय?</div>
+            <div class="en">Viewers can browse Dashboard, Namuna 8, Namuna 9, Print Extracts &amp; export CSV, but cannot add, edit, collect payments, or delete records.</div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="au_cancel" class="btn btn-secondary"><span class="bi"><span class="mr">रद्द करा</span><span class="en">Cancel</span></span></button>
+          <button type="submit" id="au_submit" class="btn btn-primary"><span class="bi"><span class="mr">खाते तयार करा</span><span class="en">Create Staff Account</span></span></button>
+        </div>
+      </form>
+    `;
+    openModal('नवीन वापरकर्ता जोडा', 'Create Authorized Staff Account', body, (root) => {
+      root.querySelector('#au_cancel').addEventListener('click', closeModal);
+      root.querySelector('#addUserForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const btn = root.querySelector('#au_submit');
+        btn.disabled = true;
+        try {
+          await A.adminAction({
+            action: 'create',
+            display_name: form.display_name.value.trim(),
+            email: form.email.value.trim(),
+            password: form.password.value,
+            role: form.role.value,
+          });
+          closeModal();
+          showToast('नवीन वापरकर्ता तयार झाला!', `Created ${form.role.value} account for ${form.email.value.trim()}`);
+          renderUsersView();
+        } catch (err) {
+          handleAuthError(err);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function openResetPwdModal(userId, email) {
+    const body = `
+      <form id="resetPwdForm" class="form-section" style="gap:14px">
+        <div class="audit-item tone-info">
+          <div><div class="mr">खाते: ${esc(email)}</div><div class="en">Set a new password for this staff account (min 8 characters)</div></div>
+        </div>
+        <label class="field">
+          <span class="label-bi"><span class="mr">नवीन पासवर्ड *</span><span class="en">New Password</span></span>
+          <input name="password" type="password" required minlength="8" placeholder="At least 8 characters" />
+        </label>
+        <div class="form-actions">
+          <button type="button" id="rp_cancel" class="btn btn-secondary"><span class="bi"><span class="mr">रद्द करा</span><span class="en">Cancel</span></span></button>
+          <button type="submit" id="rp_submit" class="btn btn-primary"><span class="bi"><span class="mr">पासवर्ड बदला</span><span class="en">Update Password</span></span></button>
+        </div>
+      </form>
+    `;
+    openModal('पासवर्ड रीसेट करा', `Reset Password — ${email}`, body, (root) => {
+      root.querySelector('#rp_cancel').addEventListener('click', closeModal);
+      root.querySelector('#resetPwdForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = root.querySelector('#rp_submit');
+        btn.disabled = true;
+        try {
+          await A.adminAction({ action: 'reset_password', user_id: userId, password: e.target.password.value });
+          closeModal();
+          showToast('पासवर्ड अद्ययावत झाला!', `Password updated for ${email}`);
+        } catch (err) {
+          handleAuthError(err);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
   /* -------------------- Wire Static Controls -------------------- */
   function bindEvents() {
     document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -1587,6 +1820,7 @@
       setTimeout(() => $('qr_search').focus(), 60);
     });
     $('openExportBtn').addEventListener('click', openExportModal);
+    $('addUserBtn')?.addEventListener('click', openAddUserModal);
 
     // Light / Dark theme toggle
     $('themeLightBtn')?.addEventListener('click', () => applyTheme('light'));

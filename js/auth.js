@@ -228,8 +228,38 @@
     });
   }
 
+  async function adminAction(payload) {
+    const token = await refreshIfNeeded();
+    if (!token) {
+      const err = new Error('Session expired. Please sign in again.');
+      err.status = 401;
+      throw err;
+    }
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-users`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    const text = await res.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+    if (!res.ok) {
+      const err = new Error(json?.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return json;
+  }
+
   function getRole() {
     return authState.profile?.role || 'viewer';
+  }
+  function isAdmin() {
+    return getRole() === 'admin';
   }
   function canWrite() {
     const r = getRole();
@@ -248,7 +278,9 @@
     signOut,
     sendPasswordReset,
     restFetch,
+    adminAction,
     getRole,
+    isAdmin,
     canWrite,
     canDelete,
   };
