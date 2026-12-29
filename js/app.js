@@ -94,7 +94,7 @@
     document.documentElement.setAttribute('data-theme', theme);
     $('themeLightBtn')?.classList.toggle('active', theme === 'light');
     $('themeDarkBtn')?.classList.toggle('active', theme === 'dark');
-    try { localStorage.setItem('gp_loni_theme', theme); } catch {}
+    try { localStorage.setItem('gp_loni_theme', theme); } catch { }
   }
 
   function pastelCardHtml({ tone, iconSvg, titleMr, titleEn, countLabel, valText, targetNav, targetFilter }) {
@@ -199,6 +199,8 @@
   /* -------------------- Navigation -------------------- */
   function setView(viewName, opts = {}) {
     if (!VIEW_TITLES[viewName]) viewName = 'dashboard';
+    if (viewName === 'entry' && !A.canWrite()) viewName = 'dashboard';
+    if (viewName === 'users' && !A.isAdmin()) viewName = 'dashboard';
     state.view = viewName;
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -375,29 +377,29 @@
       <div class="kpi-strip-panel">
         <div class="kpi-grid">
           ${pastelCardHtml({
-            tone: 'mint', iconSvg: ICONS.check,
-            titleMr: 'वसुली पूर्ण / जमा', titleEn: 'Paid / Collected',
-            countLabel: `नोंदी: ${paidCnt + partialCnt}`, valText: `जमा: ${formatCompactINR(totalColl)}`,
-            targetNav: 'namuna9', targetFilter: 'has_coll',
-          })}
+      tone: 'mint', iconSvg: ICONS.check,
+      titleMr: 'वसुली पूर्ण / जमा', titleEn: 'Paid / Collected',
+      countLabel: `नोंदी: ${paidCnt + partialCnt}`, valText: `जमा: ${formatCompactINR(totalColl)}`,
+      targetNav: 'namuna9', targetFilter: 'has_coll',
+    })}
           ${pastelCardHtml({
-            tone: 'sun', iconSvg: ICONS.clock,
-            titleMr: 'बाकी कर रक्कम', titleEn: 'Pending Balance',
-            countLabel: `बाकी: ${pendingCnt + partialCnt}`, valText: `${formatCompactINR(totalBal)}`,
-            targetNav: 'namuna9', targetFilter: 'pending',
-          })}
+      tone: 'sun', iconSvg: ICONS.clock,
+      titleMr: 'बाकी कर रक्कम', titleEn: 'Pending Balance',
+      countLabel: `बाकी: ${pendingCnt + partialCnt}`, valText: `${formatCompactINR(totalBal)}`,
+      targetNav: 'namuna9', targetFilter: 'pending',
+    })}
           ${pastelCardHtml({
-            tone: 'rose', iconSvg: ICONS.bell,
-            titleMr: 'थकबाकी मागणी', titleEn: 'Total Arrears Due',
-            countLabel: `नमुना ९: ${n9.length}`, valText: `${formatCompactINR(totalArr)}`,
-            targetNav: 'namuna9', targetFilter: 'pending',
-          })}
+      tone: 'rose', iconSvg: ICONS.bell,
+      titleMr: 'थकबाकी मागणी', titleEn: 'Total Arrears Due',
+      countLabel: `नमुना ९: ${n9.length}`, valText: `${formatCompactINR(totalArr)}`,
+      targetNav: 'namuna9', targetFilter: 'pending',
+    })}
           ${pastelCardHtml({
-            tone: 'sky', iconSvg: ICONS.file,
-            titleMr: 'एकूण मालमत्ता', titleEn: 'Namuna 8 Properties',
-            countLabel: `नोंदी: ${n8.length}`, valText: `${Math.round(totalSqM).toLocaleString('en-IN')} चौ.मी.`,
-            targetNav: 'namuna8', targetFilter: 'all',
-          })}
+      tone: 'sky', iconSvg: ICONS.file,
+      titleMr: 'एकूण मालमत्ता', titleEn: 'Namuna 8 Properties',
+      countLabel: `नोंदी: ${n8.length}`, valText: `${Math.round(totalSqM).toLocaleString('en-IN')} चौ.मी.`,
+      targetNav: 'namuna8', targetFilter: 'all',
+    })}
         </div>
       </div>
     `;
@@ -1250,11 +1252,11 @@
           <div class="tax-entry-grid">
             <div class="tax-entry-head"><span>कर प्रकार / Tax Head</span><span>थकबाकी / Arrears (₹)</span><span>चालू / Current (₹)</span><span>एकूण / Total (₹)</span></div>
             ${[
-              ['house', 'घरपट्टी', 'House Tax'],
-              ['light', 'विजकर', 'Light Tax'],
-              ['health', 'आरोग्यकर', 'Health Tax'],
-              ['water', 'पाणीपट्टी', 'Water Tax'],
-            ].map(([k, mr, en]) => `
+          ['house', 'घरपट्टी', 'House Tax'],
+          ['light', 'विजकर', 'Light Tax'],
+          ['health', 'आरोग्यकर', 'Health Tax'],
+          ['water', 'पाणीपट्टी', 'Water Tax'],
+        ].map(([k, mr, en]) => `
               <div class="tax-entry-row">
                 <div class="bi"><span class="mr">${mr}</span><span class="en">${en}</span></div>
                 <input name="${k}Arr" type="number" step="1" min="0" value="${num(d[k + 'Arr'])}" />
@@ -1320,7 +1322,7 @@
           root.querySelector('#m9d_t_grand').textContent = formatINR(calc.totalDemand);
         };
         recalcDem();
-        ['houseArr','houseCur','lightArr','lightCur','healthArr','healthCur','waterArr','waterCur']
+        ['houseArr', 'houseCur', 'lightArr', 'lightCur', 'healthArr', 'healthCur', 'waterArr', 'waterCur']
           .forEach((k) => form[k].addEventListener('input', recalcDem));
 
         const delBtn = root.querySelector('#m9_del');
@@ -1750,6 +1752,8 @@
           renderActiveView();
         } catch (err) {
           btn.disabled = false;
+          btn.querySelector('.mr').textContent = 'पासवर्ड तपासून रिस्टोअर करा';
+          btn.querySelector('.en').textContent = 'Verify & Restore';
           handleAuthError(err);
         }
       });
@@ -1805,14 +1809,23 @@
 
     $('tbodyBirths').querySelectorAll('[data-birth-status]').forEach((sel) => {
       sel.addEventListener('change', async () => {
-        if (!ensureCanWrite()) return;
+        const rec = cachedBirths.find((x) => x.id === sel.dataset.birthStatus);
+        const prevStatus = rec ? rec.status : sel.value;
+        if (!ensureCanWrite()) { sel.value = prevStatus; return; }
+        sel.disabled = true;
         try {
           await A.restFetch(`birth_applications?id=eq.${encodeURIComponent(sel.dataset.birthStatus)}`, {
             method: 'PATCH',
             body: JSON.stringify({ status: sel.value }),
           });
+          if (rec) rec.status = sel.value;
           showToast('स्थिती अद्ययावत झाली!', `Marked as ${sel.value}`);
-        } catch (err) { handleAuthError(err); }
+        } catch (err) {
+          sel.value = prevStatus;
+          handleAuthError(err);
+        } finally {
+          sel.disabled = false;
+        }
       });
     });
 
@@ -1844,38 +1857,44 @@
   }
 
   function openBirthAppModal(rec, initialTab = 'preview') {
+    if (!window.BirthPrint?.renderOfficialBirthHtml) {
+      showToast('प्रिंट टेम्पलेट लोड झाले नाही', 'Please refresh the page and try again.', 'error');
+      return;
+    }
+    if (!A.canWrite() && initialTab === 'edit') initialTab = 'preview';
     const isDigital = rec.form_type === 'digital_cert';
     const fieldsDef = isDigital
       ? [
-          ['personName', 'व्यक्तीचे नाव', 'Person Name', 'text'],
-          ['dob', 'जन्म दिनांक', 'Date of Birth', 'date'],
-          ['birthPlace', 'जन्म ठिकाण', 'Place of Birth', 'text'],
-          ['regNo', 'नोंदणी क्रमांक', 'Reg. No. (optional)', 'text'],
-          ['fatherName', 'वडिलांचे नाव', 'Father Name', 'text'],
-          ['motherName', 'आईचे नाव', 'Mother Name', 'text'],
-          ['applicantName', 'अर्जदाराचे नाव', 'Applicant Name', 'text'],
-          ['applicantMobile', 'मोबाईल क्रमांक (१० अंकी)', 'Mobile (10 digits)', 'text'],
-          ['applicantAadhar', 'आधार क्रमांक (१२ अंकी)', 'Aadhaar (12 digits)', 'text'],
-          ['applicantAddress', 'पत्ता', 'Address', 'text'],
-          ['relation', 'अर्जदाराचे नाते', 'Relation', 'text'],
-        ]
+        ['personName', 'व्यक्तीचे नाव', 'Person Name', 'text'],
+        ['dob', 'जन्म दिनांक', 'Date of Birth', 'date'],
+        ['birthPlace', 'जन्म ठिकाण', 'Place of Birth', 'text'],
+        ['regNo', 'नोंदणी क्रमांक', 'Reg. No. (optional)', 'text'],
+        ['fatherName', 'वडिलांचे नाव', 'Father Name', 'text'],
+        ['motherName', 'आईचे नाव', 'Mother Name', 'text'],
+        ['applicantName', 'अर्जदाराचे नाव', 'Applicant Name', 'text'],
+        ['applicantMobile', 'मोबाईल क्रमांक (१० अंकी)', 'Mobile (10 digits)', 'text'],
+        ['applicantAadhar', 'आधार क्रमांक (१२ अंकी)', 'Aadhaar (12 digits)', 'text'],
+        ['applicantAddress', 'पत्ता', 'Address', 'text'],
+        ['relation', 'अर्जदाराचे नाते', 'Relation', 'text'],
+      ]
       : [
-          ['dob', 'जन्म दिनांक', 'Baby Date of Birth', 'date'],
-          ['birthPlace', 'जन्म ठिकाण', 'Place of Birth', 'text'],
-          ['babyGender', 'बाळाचे लिंग', 'Gender (मुलगा / मुलगी / तृतीय)', 'text'],
-          ['babyNameMr', 'बाळाचे नाव (मराठी)', 'Baby Name (Marathi)', 'text'],
-          ['babyNameEn', 'बाळाचे नाव (English)', 'Baby Name (English)', 'text'],
-          ['fatherNameMr', 'वडिलांचे नाव (मराठी)', 'Father Name (Marathi)', 'text'],
-          ['fatherNameEn', 'वडिलांचे नाव (English)', 'Father Name (English)', 'text'],
-          ['fatherAadhar', 'वडिलांचा आधार क्र.', 'Father Aadhaar (12 digits)', 'text'],
-          ['fatherMobile', 'वडिलांचा संपर्क क्र.', 'Father Mobile (10 digits)', 'text'],
-          ['motherNameMr', 'आईचे नाव (मराठी)', 'Mother Name (Marathi)', 'text'],
-          ['motherNameEn', 'आईचे नाव (English)', 'Mother Name (English)', 'text'],
-          ['motherAadhar', 'आईचा आधार क्र.', 'Mother Aadhaar (12 digits)', 'text'],
-          ['motherMobile', 'आईचा संपर्क क्र.', 'Mother Mobile (10 digits)', 'text'],
-        ];
+        ['dob', 'जन्म दिनांक', 'Baby Date of Birth', 'date'],
+        ['birthPlace', 'जन्म ठिकाण', 'Place of Birth', 'text'],
+        ['babyGender', 'बाळाचे लिंग', 'Gender (मुलगा / मुलगी / तृतीय)', 'text'],
+        ['babyNameMr', 'बाळाचे नाव (मराठी)', 'Baby Name (Marathi)', 'text'],
+        ['babyNameEn', 'बाळाचे नाव (English)', 'Baby Name (English)', 'text'],
+        ['fatherNameMr', 'वडिलांचे नाव (मराठी)', 'Father Name (Marathi)', 'text'],
+        ['fatherNameEn', 'वडिलांचे नाव (English)', 'Father Name (English)', 'text'],
+        ['fatherAadhar', 'वडिलांचा आधार क्र.', 'Father Aadhaar (12 digits)', 'text'],
+        ['fatherMobile', 'वडिलांचा संपर्क क्र.', 'Father Mobile (10 digits)', 'text'],
+        ['motherNameMr', 'आईचे नाव (मराठी)', 'Mother Name (Marathi)', 'text'],
+        ['motherNameEn', 'आईचे नाव (English)', 'Mother Name (English)', 'text'],
+        ['motherAadhar', 'आईचा आधार क्र.', 'Mother Aadhaar (12 digits)', 'text'],
+        ['motherMobile', 'आईचा संपर्क क्र.', 'Mother Mobile (10 digits)', 'text'],
+      ];
 
     const renderBody = (tab) => {
+      if (!A.canWrite() && tab === 'edit') tab = 'preview';
       const tabsHtml = A.canWrite() ? `
         <div class="modal-tabs" role="tablist">
           <button type="button" class="modal-tab${tab === 'preview' ? ' active' : ''}" data-btab="preview">अधिकृत फॉर्म व प्रिंट / Official A4 Preview</button>
@@ -1939,21 +1958,26 @@
         window.addEventListener('afterprint', cleanup, { once: true });
         setTimeout(() => {
           window.print();
-          setTimeout(cleanup, 1500);
+          if (!('onafterprint' in window)) setTimeout(cleanup, 1500);
         }, 120);
       });
       root.querySelector('#ba_editForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!ensureCanWrite()) return;
         const form = e.target;
+        const saveBtn = root.querySelector('#ba_save');
         const updatedPayload = { ...(rec.payload || {}) };
         for (const [k] of fieldsDef) {
-          updatedPayload[k] = form[k].value.trim();
+          let val = form[k].value.trim();
+          if (/Mobile$/.test(k)) val = sanitizeMobile(val);
+          else if (/Aadhar$/.test(k)) val = sanitizeAadhar(val);
+          updatedPayload[k] = val;
         }
         const applicantName = isDigital ? updatedPayload.applicantName : updatedPayload.fatherNameMr;
         const subjectName = isDigital ? updatedPayload.personName : `${updatedPayload.babyNameMr} (${updatedPayload.babyNameEn})`;
         const mobile = isDigital ? updatedPayload.applicantMobile : (updatedPayload.fatherMobile || updatedPayload.motherMobile);
 
+        if (saveBtn) saveBtn.disabled = true;
         try {
           await A.restFetch(`birth_applications?id=eq.${encodeURIComponent(rec.id)}`, {
             method: 'PATCH',
@@ -1972,7 +1996,10 @@
           root.innerHTML = renderBody('preview');
           mount(root, 'preview');
           renderBirthsView();
-        } catch (err) { handleAuthError(err); }
+        } catch (err) {
+          if (saveBtn) saveBtn.disabled = false;
+          handleAuthError(err);
+        }
       });
     };
 
@@ -2304,7 +2331,7 @@
         ? `सूचना: मालमत्ता #${p} नमुना ८ मध्ये आधीच आहे / Warning: Property #${p} already exists in Namuna 8`
         : '';
     });
-    ['ce_lenFt','ce_widFt','ce_rate','ce_lenM','ce_widM'].forEach((id) => $(id).addEventListener('input', updateN8EntryCalcs));
+    ['ce_lenFt', 'ce_widFt', 'ce_rate', 'ce_lenM', 'ce_widM'].forEach((id) => $(id).addEventListener('input', updateN8EntryCalcs));
 
     $('ce_mobile').addEventListener('input', () => {
       $('ce_mobile').value = sanitizeMobile($('ce_mobile').value);
@@ -2411,8 +2438,8 @@
         : '';
     });
     [
-      'n9e_d_houseArr','n9e_d_houseCur','n9e_d_lightArr','n9e_d_lightCur',
-      'n9e_d_healthArr','n9e_d_healthCur','n9e_d_waterArr','n9e_d_waterCur',
+      'n9e_d_houseArr', 'n9e_d_houseCur', 'n9e_d_lightArr', 'n9e_d_lightCur',
+      'n9e_d_healthArr', 'n9e_d_healthCur', 'n9e_d_waterArr', 'n9e_d_waterCur',
     ].forEach((id) => $(id).addEventListener('input', updateN9EntryCalcs));
 
     $('entryN9Form').addEventListener('reset', () => {
@@ -2539,7 +2566,7 @@
 
   function initPWA() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => { });
     }
 
     const installBtn = $('installAppBtn');
@@ -2694,7 +2721,7 @@
   /* -------------------- Boot -------------------- */
   async function init() {
     let savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('gp_loni_theme') || 'light'; } catch {}
+    try { savedTheme = localStorage.getItem('gp_loni_theme') || 'light'; } catch { }
     applyTheme(savedTheme);
     initPWA();
     bindAuthEvents();
