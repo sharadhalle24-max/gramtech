@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f46c1c" />
+  <title>जन्म प्रमाणपत्र अर्ज — ग्रामपंचायत लोणी | SR GramTech</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="birth-form.css" />
+</head>
+<body>
+  <div class="bf-shell no-print">
+    <!-- Minimal Header -->
+    <header class="bf-header">
+      <div class="bf-brand">
+        <img src="icons/logo.png" alt="SR GramTech" width="54" height="28" />
+        <div>
+          <div class="bf-brand-mr">ग्रामपंचायत कार्यालय, लोणी</div>
+          <div class="bf-brand-en">ता. उदगीर जि. लातूर · जन्म व मृत्यू नोंदणी अर्ज</div>
+        </div>
+      </div>
+      <a href="./" class="bf-staff-link" title="Staff Login">कर्मचारी / Staff</a>
+    </header>
+
+    <!-- Progress Bar -->
+    <div id="bfProgressWrap" class="bf-progress-wrap" hidden>
+      <div class="bf-progress-track"><div id="bfProgressBar" class="bf-progress-bar"></div></div>
+      <div id="bfProgressText" class="bf-progress-text">Step 1 / 3</div>
+    </div>
+
+    <!-- Wizard Card -->
+    <main class="bf-card" id="bfWizard">
+      <!-- Step 0: Choose Form Type -->
+      <section id="step-choose" class="bf-step active">
+        <div class="bf-intro">
+          <h1>आपल्याला कोणता अर्ज भरायचा आहे?</h1>
+          <p>Choose the birth application form below. Fill simple questions and print your ready A4 form.</p>
+        </div>
+
+        <div class="bf-choice-grid">
+          <button type="button" class="bf-choice" data-pick-form="digital_cert">
+            <span class="bf-choice-badge">अर्ज क्र. १ / Form 1</span>
+            <strong>जन्म नोंदणीचे डिजिटल प्रमाणपत्र</strong>
+            <span>Digital Birth Certificate Application — existing birth record</span>
+          </button>
+
+          <button type="button" class="bf-choice" data-pick-form="add_baby_name">
+            <span class="bf-choice-badge is-alt">अर्ज क्र. २ / Form 2</span>
+            <strong>बाळाचे नाव समाविष्ट करणे अर्ज</strong>
+            <span>Add Baby Name &amp; Request Birth Certificate (with digit boxes)</span>
+          </button>
+        </div>
+
+        <div class="bf-note-box">
+          लॉगिन आवश्यक नाही. माहिती सुरक्षितपणे ग्रामपंचायत कार्यालयात जतन होईल आणि तुम्हाला लगेच प्रिंट काढता येईल.<br />
+          <span>No login needed. Your application is saved securely for the Gram Panchayat office and ready to print.</span>
+        </div>
+      </section>
+
+      <!-- Form 1 & Form 2 Dynamic Step Container -->
+      <form id="bfForm" novalidate hidden>
+        <div id="bfStepBody" class="bf-step-body"></div>
+
+        <div id="bfError" class="bf-error" role="alert" hidden></div>
+
+        <div class="bf-nav">
+          <button type="button" id="bfBackBtn" class="bf-btn bf-btn-ghost">← मागे / Back</button>
+          <button type="button" id="bfNextBtn" class="bf-btn bf-btn-primary">पुढे / Next →</button>
+        </div>
+      </form>
+
+      <!-- Review & Print Step -->
+      <section id="step-review" class="bf-step" hidden>
+        <div class="bf-review-head">
+          <h2>अंतिम पडताळणी व प्रिंट (Final Preview)</h2>
+          <p>खालील अधिकृत अर्जातील सर्व माहिती काळजीपूर्वक तपासा. सर्व बरोबर असल्यास खात्री करून जतन व प्रिंट करा.</p>
+        </div>
+
+        <label id="bfConfirmBox" class="bf-confirm-box">
+          <input id="bfConfirmCheck" type="checkbox" />
+          <span>
+            <strong>मी खात्री करतो / करते की</strong> वरील अर्जातील सर्व माहिती खरी व अचूक आहे आणि भविष्यात बदलाबाबत मला पूर्ण जाणीव आहे.
+            <small>I have reviewed the preview below and confirm all details are true and correct.</small>
+          </span>
+        </label>
+
+        <div id="bfSavedBanner" class="bf-saved-banner" hidden></div>
+        <div id="bfSaveError" class="bf-error" role="alert" hidden></div>
+
+        <div class="bf-review-actions">
+          <button type="button" id="bfEditBtn" class="bf-btn bf-btn-ghost">✎ बदला / Edit</button>
+          <button type="button" id="bfSavePrintBtn" class="bf-btn bf-btn-primary" disabled>✓ खात्री करून जतन व प्रिंट</button>
+          <button type="button" id="bfNewBtn" class="bf-btn bf-btn-ghost" hidden>+ नवीन अर्ज / New Form</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Official Printable A4 Form Preview (visible both in review AND on print!) -->
+  <div id="printPreviewWrap" class="bf-preview-wrap" hidden>
+    <div id="printSheet" class="a4-sheet"></div>
+  </div>
+
+  <script src="js/auth-config.js"></script>
+  <script src="js/translit.js"></script>
+  <script src="js/birth-form.js"></script>
+</body>
+</html>

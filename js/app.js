@@ -29,6 +29,7 @@
     namuna9: { mr: 'नमुना नं. ९ — मागणी, वसुली व बाकी नोंदवही', en: 'Namuna No. 9 — Demand, Collection, Rebate & Balance Register' },
     entry: { mr: 'स्वतंत्र डेटा नोंदणी (न.८ / न.९)', en: 'Separate Data Entry — Namuna No. 8 | Namuna No. 9' },
     extract: { mr: 'स्वतंत्र उतारा व प्रिंट (न.८ / न.९)', en: 'Printable Bilingual Extract — Namuna No. 8 or Namuna No. 9' },
+    births: { mr: 'ऑनलाईन जन्म अर्ज', en: 'Saved Public Birth Certificate Applications' },
     users: { mr: 'वापरकर्ता व्यवस्थापन', en: 'Admin User Management & Access Roles' },
   };
 
@@ -239,6 +240,7 @@
       case 'namuna9': renderNamuna9(); break;
       case 'entry': renderEntryView(); break;
       case 'extract': renderExtract(); break;
+      case 'births': renderBirthsView(); break;
       case 'users': renderUsersView(); break;
     }
   }
@@ -1746,6 +1748,91 @@
     });
   }
 
+  /* -------------------- View 7: Saved Birth Certificate Applications -------------------- */
+  let cachedBirths = [];
+
+  async function renderBirthsView() {
+    $('tbodyBirths').innerHTML = `<tr><td colspan="7" class="empty-cell">जन्म अर्ज लोड होत आहेत… / Loading applications…</td></tr>`;
+    try {
+      const { json } = await A.restFetch('birth_applications?select=id,ref_no,form_type,applicant_name,subject_name,mobile,status,payload,created_at&order=created_at.desc&limit=200');
+      cachedBirths = Array.isArray(json) ? json : [];
+      if ($('navCountBirths')) $('navCountBirths').textContent = String(cachedBirths.length);
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      $('tbodyBirths').innerHTML = `<tr><td colspan="7" class="empty-cell">${esc(err.message || 'Could not load applications')}</td></tr>`;
+      return;
+    }
+
+    const typeLabel = (t) => t === 'digital_cert'
+      ? `<span class="badge badge-partial"><span>डिजिटल दाखला</span><span class="en">Digital Cert</span></span>`
+      : `<span class="badge badge-pending"><span>बाळाचे नाव</span><span class="en">Baby Name</span></span>`;
+
+    $('tbodyBirths').innerHTML = cachedBirths.length ? cachedBirths.map((b) => {
+      const dt = b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—';
+      return `
+        <tr>
+          <td><span class="prop-tag">${esc(b.ref_no)}</span></td>
+          <td>${typeLabel(b.form_type)}</td>
+          <td class="col-owner">${biCell(b.applicant_name, b.subject_name)}</td>
+          <td style="white-space:nowrap;font-variant-numeric:tabular-nums">${esc(b.mobile || '—')}</td>
+          <td>
+            <select class="role-select" data-birth-status="${esc(b.id)}" ${A.canWrite() ? '' : 'disabled'}>
+              <option value="submitted" ${b.status === 'submitted' ? 'selected' : ''}>सादर / Submitted</option>
+              <option value="verified" ${b.status === 'verified' ? 'selected' : ''}>तपासले / Verified</option>
+              <option value="issued" ${b.status === 'issued' ? 'selected' : ''}>दिले / Issued</option>
+              <option value="rejected" ${b.status === 'rejected' ? 'selected' : ''}>नाकारले / Rejected</option>
+            </select>
+          </td>
+          <td style="white-space:nowrap;font-size:12px;color:var(--text-muted)">${esc(dt)}</td>
+          <td class="col-actions">
+            <div class="row-actions">
+              <button class="act-btn act-primary" type="button" data-birth-view="${esc(b.id)}">पहा<br><small>View</small></button>
+              ${A.canDelete() ? `<button class="act-btn" type="button" style="color:var(--rose-text);border-color:var(--rose-border)" data-birth-del="${esc(b.id)}">हटवा<br><small>Del</small></button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('') : `<tr><td colspan="7" class="empty-cell">अद्याप कोणताही जन्म अर्ज सादर केलेला नाही / No birth applications submitted yet.</td></tr>`;
+
+    $('tbodyBirths').querySelectorAll('[data-birth-status]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        if (!ensureCanWrite()) return;
+        try {
+          await A.restFetch(`birth_applications?id=eq.${encodeURIComponent(sel.dataset.birthStatus)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: sel.value }),
+          });
+          showToast('स्थिती अद्ययावत झाली!', `Marked as ${sel.value}`);
+        } catch (err) { handleAuthError(err); }
+      });
+    });
+
+    $('tbodyBirths').querySelectorAll('[data-birth-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rec = cachedBirths.find((x) => x.id === btn.dataset.birthView);
+        if (!rec) return;
+        const p = rec.payload || {};
+        const rows = Object.entries(p).map(([k, v]) => `<tr><th style="text-align:left;width:190px;background:var(--surface-alt)">${esc(k)}</th><td style="text-align:left">${esc(v || '—')}</td></tr>`).join('');
+        openModal(`अर्ज क्र. ${rec.ref_no}`, rec.form_type === 'digital_cert' ? 'Digital Birth Certificate Application' : 'Add Baby Name Application', `
+          <table class="collect-table" style="min-width:0"><tbody>${rows}</tbody></table>
+          <div class="form-actions"><button type="button" id="bv_close" class="btn btn-secondary">बंद करा / Close</button></div>
+        `, (root) => root.querySelector('#bv_close').addEventListener('click', closeModal));
+      });
+    });
+
+    $('tbodyBirths').querySelectorAll('[data-birth-del]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!A.canDelete()) return;
+        if (!confirm('हा जन्म अर्ज कायमचा हटवायचा का?\nDelete this birth application?')) return;
+        try {
+          await A.restFetch(`birth_applications?id=eq.${encodeURIComponent(btn.dataset.birthDel)}`, { method: 'DELETE' });
+          showToast('अर्ज हटवला', 'Application deleted', 'warn');
+          renderBirthsView();
+        } catch (err) { handleAuthError(err); }
+      });
+    });
+  }
+
   /* -------------------- View 6: Admin-Only User Management -------------------- */
   let cachedUsers = [];
 
@@ -1974,6 +2061,7 @@
     });
     $('openExportBtn').addEventListener('click', openExportModal);
     $('addUserBtn')?.addEventListener('click', openAddUserModal);
+    $('refreshBirthsBtn')?.addEventListener('click', renderBirthsView);
 
     // Light / Dark theme toggle
     $('themeLightBtn')?.addEventListener('click', () => applyTheme('light'));

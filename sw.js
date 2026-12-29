@@ -1,9 +1,11 @@
 /* GP Loni — Offline Service Worker for WebAPK / PWA */
-const CACHE_NAME = 'sr-gramtech-cache-v9';
+const CACHE_NAME = 'sr-gramtech-cache-v10';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './birth-form.html',
+  './birth-form.css',
   './manifest.webmanifest',
   './js/auth-config.js',
   './js/auth.js',
@@ -11,6 +13,7 @@ const ASSETS = [
   './js/store.js',
   './js/charts.js',
   './js/app.js',
+  './js/birth-form.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

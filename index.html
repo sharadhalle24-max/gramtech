@@ -83,6 +83,12 @@
       </form>
 
       <div class="login-footer">
+        <a href="birth-form.html" class="btn btn-secondary" style="width:100%;justify-content:center;margin-bottom:12px;text-decoration:none">
+          <span class="bi" style="align-items:center">
+            <span class="mr">जन्म प्रमाणपत्र अर्ज भरा (लॉगिन नको)</span>
+            <span class="en">Public Birth Certificate Form →</span>
+          </span>
+        </a>
         <div class="bi" style="align-items:center;text-align:center">
           <span class="mr">केवळ अधिकृत ग्रामपंचायत कर्मचाऱ्यांसाठी</span>
           <span class="en">Authorized personnel only · Protected by Supabase Auth &amp; RLS</span>
@@ -186,6 +192,19 @@
             <span class="mr">उतारा व प्रिंट</span>
             <span class="en">Print Extract (8 or 9)</span>
           </span>
+        </button>
+
+        <button class="nav-item" data-view="births" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">जन्म अर्ज (ऑनलाईन)</span>
+            <span class="en">Birth Applications</span>
+          </span>
+          <span id="navCountBirths" class="nav-badge">—</span>
         </button>
 
         <button id="navUsersBtn" class="nav-item" data-view="users" type="button" hidden>
@@ -840,6 +859,42 @@
           </div>
 
           <div id="extractSheet" class="extract-sheet"></div>
+        </section>
+
+        <!-- View 7: Saved Birth Certificate Applications (Staff Inbox) -->
+        <section id="view-births" class="view" aria-label="जन्म अर्ज / Birth Applications">
+          <div class="panel">
+            <header class="panel-header">
+              <div class="bi">
+                <h2 class="mr">नागरिकांनी सादर केलेले जन्म अर्ज</h2>
+                <p class="en">Saved citizen submissions from the public Birth Certificate &amp; Baby Name form</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="birth-form.html" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-decoration:none">
+                  <span class="bi"><span class="mr">सार्वजनिक फॉर्म उघडा</span><span class="en">Open Public Form ↗</span></span>
+                </a>
+                <button id="refreshBirthsBtn" class="btn btn-secondary btn-sm" type="button">
+                  <span class="bi"><span class="mr">रिफ्रेश</span><span class="en">Refresh</span></span>
+                </button>
+              </div>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table" style="min-width:860px">
+                <thead>
+                  <tr>
+                    <th><div class="th-bi"><span class="mr">अर्ज क्र.</span><span class="en">Ref No.</span></div></th>
+                    <th><div class="th-bi"><span class="mr">प्रकार</span><span class="en">Form Type</span></div></th>
+                    <th class="col-owner"><div class="th-bi"><span class="mr">अर्जदार / व्यक्ती</span><span class="en">Applicant / Subject</span></div></th>
+                    <th><div class="th-bi"><span class="mr">मोबाईल क्र.</span><span class="en">Mobile</span></div></th>
+                    <th><div class="th-bi"><span class="mr">स्थिती</span><span class="en">Status</span></div></th>
+                    <th><div class="th-bi"><span class="mr">दिनांक</span><span class="en">Date</span></div></th>
+                    <th class="col-actions" style="width:160px"><div class="th-bi"><span class="mr">कृती</span><span class="en">Actions</span></div></th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyBirths"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <!-- View 6: Admin-Only User Management -->
