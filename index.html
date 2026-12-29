@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ग्रामपंचायत लोणी — नमुना नं. ८, नमुना नं. ९ | GP Loni</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">मुख्य मजकुराकडे जा / Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="मुख्य नेव्हिगेशन / Main Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M9 21v-6h6v6"/>
+            <path d="M9 10h.01M15 10h.01"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-mr">ग्रामपंचायत लोणी</span>
+          <span class="brand-en">GP Loni · LGD 179972</span>
+        </div>
+        <button id="sidebarCloseBtn" class="icon-btn mobile-only" type="button" aria-label="मेनू बंद करा / Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-meta">
+        <div class="operator-chip">
+          <div class="operator-avatar" aria-hidden="true">GP</div>
+          <div class="bi">
+            <span class="mr">कार्यालय, लोणी</span>
+            <span class="en">Tal. Udgir · LGD 179972</span>
+          </div>
+        </div>
+        <div class="section-pill">
+          <span class="bi">
+            <span class="mr">नोंदणी विभाग</span>
+            <span class="en">Namuna 8 | Namuna 9</span>
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="navigation">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">डॅशबोर्ड</span>
+            <span class="en">Dashboard Overview</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="namuna8" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5Z"/>
+            <path d="M9 21V12h6v9"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">नमुना नं. ८</span>
+            <span class="en">Tax Assessment Register</span>
+          </span>
+          <span id="navCount8" class="nav-badge">—</span>
+        </button>
+
+        <button class="nav-item" data-view="namuna9" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+            <path d="M8 7h8M8 11h8M8 15h5"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">नमुना नं. ९</span>
+            <span class="en">Demand &amp; Collection</span>
+          </span>
+          <span id="navCount9" class="nav-badge">—</span>
+        </button>
+
+        <button class="nav-item" data-view="entry" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">डेटा नोंदणी</span>
+            <span class="en">Data Entry &amp; Receipts</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-view="extract" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9V2h12v7"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">उतारा व प्रिंट</span>
+            <span class="en">Print Extract (8 or 9)</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="storageStatus" class="storage-status" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span class="bi">
+            <span class="mr" id="storageStatusMr">डेटा लोड होत आहे…</span>
+            <span class="en" id="storageStatusEn">Loading data…</span>
+          </span>
+        </div>
+
+        <button id="openExportBtn" class="footer-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="bi">
+            <span class="mr">निर्यात व बॅकअप</span>
+            <span class="en">Export CSV &amp; Backup</span>
+          </span>
+        </button>
+
+        <div class="theme-switch" role="group" aria-label="Theme switcher">
+          <button id="themeLightBtn" class="theme-btn active" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span>Light</span>
+          </button>
+          <button id="themeDarkBtn" class="theme-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Dark</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggleBtn" class="icon-btn mobile-only" type="button" aria-label="मेनू उघडा / Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="global-search" role="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="globalSearchInput" type="search" placeholder="शोधा: मालमत्ता क्र. किंवा नाव (मराठी / English)…" aria-label="Global search" />
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="auditBellBtn" class="bell-btn" type="button" title="डेटा गुणवत्ता सूचना / Audit Flags" aria-label="Data quality alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span id="auditBellBadge" class="bell-badge">3</span>
+          </button>
+          <button id="quickReceiptBtn" class="btn btn-secondary btn-sm" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <span class="bi">
+              <span class="mr">वसुली नोंद</span>
+              <span class="en">Receipt</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main View Area -->
+      <main id="mainContent" class="main-content" tabindex="-1">
+        <!-- Page Title Row (matches reference layout) -->
+        <div class="page-head-row no-print">
+          <div class="page-heading">
+            <h1 id="pageTitleMr" class="page-title-mr">डॅशबोर्ड</h1>
+            <p id="pageTitleEn" class="page-title-en">नोंदणी विभाग &rsaquo; <span class="crumb-accent">Dashboard Overview</span></p>
+          </div>
+          <button id="quickAddBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <span class="bi">
+              <span class="mr">नवीन मालमत्ता</span>
+              <span class="en">Add Property</span>
+            </span>
+          </button>
+        </div>
+        <!-- View 1: Dashboard -->
+        <section id="view-dashboard" class="view active" aria-label="डॅशबोर्ड / Dashboard">
+          <div id="kpiGrid"></div>
+
+          <div class="dashboard-grid">
+            <article class="panel panel-wide">
+              <header class="panel-header">
+                <div class="bi">
+                  <h2 class="mr">करनिहाय मागणी व वसुली</h2>
+                  <p class="en">Tax-wise Demand vs Collection (FY 2024-25)</p>
+                </div>
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><i class="swatch swatch-demand"></i>मागणी / Demand</span>
+                  <span class="legend-item"><i class="swatch swatch-collected"></i>वसुली / Collected</span>
+                </div>
+              </header>
+              <div class="panel-body">
+                <div id="taxBarChart" class="chart-container"></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <header class="panel-header">
+                <div class="bi">
+                  <h2 class="mr">थकबाकी विरुद्ध चालू मागणी</h2>
+                  <p class="en">Arrears vs Current Year Demand Split</p>
+                </div>
+              </header>
+              <div class="panel-body">
+                <div id="splitChart" class="chart-container"></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <header class="panel-header">
+                <div class="bi">
+                  <h2 class="mr">सर्वाधिक थकबाकी असणाऱ्या मालमत्ता</h2>
+                  <p class="en">Top 8 Highest Pending Tax Properties</p>
+                </div>
+                <button class="btn-link" data-goto="namuna9" data-filter="pending" type="button">
+                  <span class="bi"><span class="mr">सर्व पहा</span><span class="en">View all</span></span>
+                </button>
+              </header>
+              <div class="panel-body no-pad">
+                <div id="topDefaulters" class="list-stack"></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <header class="panel-header">
+                <div class="bi">
+                  <h2 class="mr">डेटा गुणवत्ता व दुरुस्ती अहवाल</h2>
+                  <p class="en">Excel Source Audit &amp; Data Quality Flags</p>
+                </div>
+              </header>
+              <div class="panel-body">
+                <div id="auditPanel" class="audit-list"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- View 2: Namuna 8 -->
+        <section id="view-namuna8" class="view" aria-label="नमुना नं. ८ / Namuna 8">
+          <div id="kpiStripN8" class="kpi-strip-panel"></div>
+
+          <div class="table-card-wrap">
+            <div id="chipsN8" class="folder-tabs" role="tablist" aria-label="Namuna 8 filters"></div>
+            <div class="panel table-card">
+              <div class="toolbar">
+                <div class="search-field">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <div class="search-input-wrap">
+                    <input id="searchN8" type="search" placeholder="मालमत्ता क्र., नाव (मराठी / English), प्लॉट, मोबाईल शोधा…" aria-label="Search Namuna 8 records" />
+                  </div>
+                  <button id="clearSearchN8" class="icon-btn-sm" type="button" title="Clear search" aria-label="Clear search" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+
+                <div class="toolbar-right">
+                  <select id="sortN8" class="control-select" aria-label="Sort Namuna 8">
+                    <option value="sr_asc">अ.क्र. (१ → शेवट) / Sr. No. Asc</option>
+                    <option value="sr_desc">अ.क्र. (शेवट → १) / Sr. No. Desc</option>
+                    <option value="prop_asc">मालमत्ता क्र. (चढता) / Prop. No. Asc</option>
+                    <option value="area_desc">क्षेत्रफळ (जास्त) / Area High→Low</option>
+                    <option value="owner_asc">मालकाचे नाव (अ-ज्ञ) / Owner A→Z</option>
+                  </select>
+                  <button id="exportN8Btn" class="btn btn-secondary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="bi"><span class="mr">CSV निर्यात</span><span class="en">Export CSV</span></span>
+                  </button>
+                  <button id="addN8Btn" class="btn btn-primary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="bi"><span class="mr">नवीन नोंद</span><span class="en">New Entry</span></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-meta-bar">
+                <span id="metaN8" class="table-meta-text">—</span>
+                <span class="table-hint">संपादन किंवा उतारा प्रिंट करण्यासाठी पंक्तीवरील बटण वापरा / Use row actions to Edit or Print</span>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table" id="tableN8">
+                  <thead>
+                    <tr>
+                      <th class="col-num"><div class="th-bi"><span class="mr">अ.क्र.</span><span class="en">Sr.</span></div></th>
+                      <th class="col-prop"><div class="th-bi"><span class="mr">मालमत्ता क्र.</span><span class="en">Property No.</span></div></th>
+                      <th class="col-plot"><div class="th-bi"><span class="mr">प्लॉट / सर्वे</span><span class="en">Plot / Survey</span></div></th>
+                      <th class="col-owner"><div class="th-bi"><span class="mr">मालकाचे नाव</span><span class="en">Owner Name</span></div></th>
+                      <th class="col-occ"><div class="th-bi"><span class="mr">भोगवटादार</span><span class="en">Occupier</span></div></th>
+                      <th class="col-num"><div class="th-bi"><span class="mr">फुट (लां × रुं)</span><span class="en">Feet (L × W)</span></div></th>
+                      <th class="col-num"><div class="th-bi"><span class="mr">क्षेत्रफळ (चौ.फु.)</span><span class="en">Area (Sq.Ft)</span></div></th>
+                      <th class="col-num"><div class="th-bi"><span class="mr">क्षेत्रफळ (चौ.मी.)</span><span class="en">Area (Sq.M)</span></div></th>
+                      <th class="col-contact"><div class="th-bi"><span class="mr">मोबाईल क्र.</span><span class="en">Mobile No.</span></div></th>
+                      <th class="col-contact"><div class="th-bi"><span class="mr">आधार क्र.</span><span class="en">Aadhaar No.</span></div></th>
+                      <th class="col-actions"><div class="th-bi"><span class="mr">कृती</span><span class="en">Actions</span></div></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyN8"></tbody>
+                </table>
+              </div>
+
+              <div id="pagerN8" class="pagination"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3: Namuna 9 -->
+        <section id="view-namuna9" class="view" aria-label="नमुना नं. ९ / Namuna 9">
+          <div id="kpiStripN9" class="kpi-strip-panel"></div>
+
+          <div class="table-card-wrap">
+            <div id="chipsN9" class="folder-tabs" role="tablist" aria-label="Namuna 9 filters"></div>
+            <div class="panel table-card">
+              <div class="toolbar">
+                <div class="search-field">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <div class="search-input-wrap">
+                    <input id="searchN9" type="search" placeholder="मिळकत क्र., नाव (मराठी / English), पावती क्र. शोधा…" aria-label="Search Namuna 9 records" />
+                  </div>
+                  <button id="clearSearchN9" class="icon-btn-sm" type="button" title="Clear search" aria-label="Clear search" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+
+                <div class="toolbar-right">
+                  <select id="sortN9" class="control-select" aria-label="Sort Namuna 9">
+                    <option value="sr_asc">अ.क्र. (१ → शेवट) / Sr. No. Asc</option>
+                    <option value="bal_desc">बाकी रक्कम (जास्त) / Balance High→Low</option>
+                    <option value="demand_desc">एकूण मागणी (जास्त) / Demand High→Low</option>
+                    <option value="coll_desc">वसुली रक्कम (जास्त) / Collected High→Low</option>
+                    <option value="prop_asc">मिळकत क्र. (चढता) / Prop. No. Asc</option>
+                  </select>
+                  <button id="exportN9Btn" class="btn btn-secondary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="bi"><span class="mr">CSV निर्यात</span><span class="en">Export CSV</span></span>
+                  </button>
+                  <button id="addN9Btn" class="btn btn-primary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="bi"><span class="mr">नवीन मागणी नोंद</span><span class="en">New Tax Entry</span></span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="summaryStripN9" class="summary-strip"></div>
+
+              <div class="table-meta-bar">
+                <span id="metaN9" class="table-meta-text">—</span>
+                <span class="table-hint">वसुली नोंदवण्यासाठी 'वसुली / Collect' दाबा · Click Collect to record payment</span>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table data-table-grouped" id="tableN9">
+                  <thead>
+                    <tr class="thead-groups">
+                      <th rowspan="2" class="col-num"><div class="th-bi"><span class="mr">अ.क्र.</span><span class="en">Sr.</span></div></th>
+                      <th rowspan="2" class="col-prop"><div class="th-bi"><span class="mr">मिळकत क्र.</span><span class="en">Prop. No.</span></div></th>
+                      <th rowspan="2" class="col-owner"><div class="th-bi"><span class="mr">करदात्याचे नाव</span><span class="en">Taxpayer Name</span></div></th>
+                      <th colspan="5" class="group-demand"><div class="th-bi"><span class="mr">मागणी (थकबाकी + चालू)</span><span class="en">Demand (Arrears + Current)</span></div></th>
+                      <th colspan="2" class="group-collection"><div class="th-bi"><span class="mr">वसुली व सुट</span><span class="en">Collection &amp; Rebate</span></div></th>
+                      <th rowspan="2" class="col-money group-balance"><div class="th-bi"><span class="mr">वर्षा अखेर बाकी</span><span class="en">Closing Bal.</span></div></th>
+                      <th rowspan="2" class="col-status"><div class="th-bi"><span class="mr">स्थिती</span><span class="en">Status</span></div></th>
+                      <th rowspan="2" class="col-actions"><div class="th-bi"><span class="mr">कृती</span><span class="en">Actions</span></div></th>
+                    </tr>
+                    <tr>
+                      <th class="col-money"><div class="th-bi"><span class="mr">घरपट्टी</span><span class="en">House</span></div></th>
+                      <th class="col-money"><div class="th-bi"><span class="mr">विजकर</span><span class="en">Light</span></div></th>
+                      <th class="col-money"><div class="th-bi"><span class="mr">आरोग्यकर</span><span class="en">Health</span></div></th>
+                      <th class="col-money"><div class="th-bi"><span class="mr">पाणीपट्टी</span><span class="en">Water</span></div></th>
+                      <th class="col-money col-total"><div class="th-bi"><span class="mr">एकूण मागणी</span><span class="en">Total Dem.</span></div></th>
+                      <th class="col-money"><div class="th-bi"><span class="mr">एकूण वसुली</span><span class="en">Collected</span></div></th>
+                      <th class="col-money"><div class="th-bi"><span class="mr">सुट</span><span class="en">Rebate</span></div></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyN9"></tbody>
+                </table>
+              </div>
+
+              <div id="pagerN9" class="pagination"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 4: Dedicated Separate Data Entry Workspace -->
+        <section id="view-entry" class="view" aria-label="डेटा नोंदणी / Data Entry">
+          <div class="subtabs" role="tablist">
+            <button class="subtab active" data-entry-tab="n8" type="button" role="tab" aria-selected="true">
+              <span class="bi">
+                <span class="mr">नमुना नं. ८ नोंदणी</span>
+                <span class="en">Namuna No. 8 Property Entry</span>
+              </span>
+            </button>
+            <button class="subtab" data-entry-tab="n9demand" type="button" role="tab" aria-selected="false">
+              <span class="bi">
+                <span class="mr">नमुना नं. ९ मागणी नोंद</span>
+                <span class="en">Namuna No. 9 Tax Demand Entry</span>
+              </span>
+            </button>
+            <button class="subtab" data-entry-tab="receipt" type="button" role="tab" aria-selected="false">
+              <span class="bi">
+                <span class="mr">नमुना नं. ९ वसुली पावती</span>
+                <span class="en">Namuna No. 9 Payment Receipt</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Sub-panel A: Separate Namuna 8 Entry Form -->
+          <div id="entryTab-n8" class="panel">
+            <form id="entryN8Form" class="entry-form" novalidate>
+              <div class="form-section">
+                <header class="form-section-header">
+                  <div class="step-num">8</div>
+                  <div class="bi">
+                    <h2 class="mr">नमुना नं. ८ — नवीन मालमत्ता नोंदणी</h2>
+                    <p class="en">Namuna No. 8 — Separate Property &amp; Owner Assessment Entry</p>
+                  </div>
+                </header>
+
+                <div class="form-grid grid-3">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">मालमत्ता क्रमांक *</span><span class="en">Property Number (Required)</span></span>
+                    <input id="ce_propNo" name="propNo" type="text" required placeholder="उदा. 3066 किंवा 3066/1" />
+                    <span id="ce_propWarn" class="field-hint"></span>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">प्लॉट / सर्वे क्रमांक</span><span class="en">Plot / Survey Number</span></span>
+                    <input id="ce_plotNo" name="plotNo" type="text" placeholder="उदा. 26/4" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">GP LGD कोड</span><span class="en">GP LGD Code</span></span>
+                    <input id="ce_lgdCode" name="lgdCode" type="text" value="179972" />
+                  </label>
+                </div>
+
+                <div class="form-grid grid-2">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">मालकाचे नाव (मराठी) *</span><span class="en">Owner Name in Marathi (Required)</span></span>
+                    <input id="ce_ownerMr" name="ownerMr" type="text" required placeholder="उदा. श्री राजेश रामराव पाटील" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">मालकाचे नाव (English)</span><span class="en">Owner Name in English (Auto / Editable)</span></span>
+                    <input id="ce_ownerEn" name="ownerEn" type="text" placeholder="e.g. Shri Rajesh Ramrao Patil" />
+                  </label>
+                </div>
+
+                <div class="form-grid grid-2">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">भोगवटादाराचे नाव (मराठी)</span><span class="en">Occupier Name in Marathi</span></span>
+                    <input id="ce_occMr" name="occMr" type="text" value="स्वता" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">भोगवटादाराचे नाव (English)</span><span class="en">Occupier Name in English</span></span>
+                    <input id="ce_occEn" name="occEn" type="text" value="Self" />
+                  </label>
+                </div>
+
+                <div class="form-grid grid-5">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">लांबी (फुट)</span><span class="en">Length (ft)</span></span>
+                    <input id="ce_lenFt" type="number" step="any" min="0" value="0" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">रुंदी (फुट)</span><span class="en">Width (ft)</span></span>
+                    <input id="ce_widFt" type="number" step="any" min="0" value="0" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">वार्षिक दर</span><span class="en">Factor / Rate</span></span>
+                    <input id="ce_rate" type="number" step="any" min="0.01" value="10.76" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">लांबी (मीटर)</span><span class="en">Length (m)</span></span>
+                    <input id="ce_lenM" type="number" step="any" min="0" value="0" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">रुंदी (मीटर)</span><span class="en">Width (m)</span></span>
+                    <input id="ce_widM" type="number" step="any" min="0" value="0" />
+                  </label>
+                </div>
+
+                <div class="calc-strip" aria-live="polite">
+                  <div class="calc-box">
+                    <span class="label-bi"><span class="mr">क्षेत्रफळ (चौ. फुट)</span><span class="en">Area (Sq. Ft)</span></span>
+                    <strong id="ce_areaSqFt">0.00</strong>
+                  </div>
+                  <div class="calc-box">
+                    <span class="label-bi"><span class="mr">क्षेत्रफळ (चौ. मीटर)</span><span class="en">Area (Sq. M = Sq.Ft ÷ Rate)</span></span>
+                    <strong id="ce_areaSqM">0.00</strong>
+                  </div>
+                  <div class="calc-box">
+                    <span class="label-bi"><span class="mr">मीटर मापानुसार क्षेत्र</span><span class="en">Area (L(m) × W(m))</span></span>
+                    <strong id="ce_areaMeterCalc">0.00</strong>
+                  </div>
+                </div>
+
+                <div class="form-grid grid-3">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">मोबाईल नंबर (१० अंकी)</span><span class="en">Mobile Number (10 digits only)</span></span>
+                    <input id="ce_mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="उदा. 9876543210" />
+                    <span id="ce_mobileWarn" class="field-hint"></span>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">आधार कार्ड नंबर (१२ अंकी)</span><span class="en">Aadhaar Number (12 digits only)</span></span>
+                    <input id="ce_aadhar" type="text" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" placeholder="उदा. 123456789012" />
+                    <span id="ce_aadharWarn" class="field-hint"></span>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">पत्ता (मराठी / English)</span><span class="en">Address / Village</span></span>
+                    <input id="ce_addrMr" type="text" value="लोणी" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="reset" class="btn btn-secondary">
+                  <span class="bi"><span class="mr">साफ करा</span><span class="en">Clear Form</span></span>
+                </button>
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span class="bi"><span class="mr">नमुना ८ मध्ये जतन करा</span><span class="en">Save to Namuna No. 8</span></span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Sub-panel B: Separate Namuna 9 Demand Entry Form -->
+          <div id="entryTab-n9demand" class="panel" hidden>
+            <form id="entryN9Form" class="entry-form" novalidate>
+              <div class="form-section">
+                <header class="form-section-header">
+                  <div class="step-num">9</div>
+                  <div class="bi">
+                    <h2 class="mr">नमुना नं. ९ — वार्षिक कर मागणी नोंदणी</h2>
+                    <p class="en">Namuna No. 9 — Separate Tax Demand Entry (Arrears &amp; Current)</p>
+                  </div>
+                </header>
+
+                <div class="form-grid grid-3">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">मिळकत क्रमांक *</span><span class="en">Property Number (Required)</span></span>
+                    <input id="n9e_propNo" type="text" required placeholder="उदा. 3066 किंवा 3066/1" />
+                    <span id="n9e_propWarn" class="field-hint"></span>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">मिळकतीचे वर्णन (ऐच्छिक)</span><span class="en">Property Description (Optional)</span></span>
+                    <input id="n9e_descMr" type="text" placeholder="उदा. पक्के घर / खुली जागा" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">प्रारंभिक पावती क्र. (ऐच्छिक)</span><span class="en">Initial Receipt No. (Optional)</span></span>
+                    <input id="n9e_receiptNo" type="text" placeholder="उदा. 101" />
+                  </label>
+                </div>
+
+                <div class="form-grid grid-2">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">करदात्याचे नाव (मराठी) *</span><span class="en">Taxpayer Name in Marathi (Required)</span></span>
+                    <input id="n9e_ownerMr" type="text" required placeholder="उदा. श्री राजेश रामराव पाटील" />
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">करदात्याचे नाव (English)</span><span class="en">Taxpayer Name in English (Auto / Editable)</span></span>
+                    <input id="n9e_ownerEn" type="text" placeholder="e.g. Shri Rajesh Ramrao Patil" />
+                  </label>
+                </div>
+
+                <div class="tax-entry-grid">
+                  <div class="tax-entry-head">
+                    <span>कर प्रकार / Tax Head</span>
+                    <span>थकबाकी मागणी / Arrears (₹)</span>
+                    <span>चालू मागणी / Current (₹)</span>
+                    <span>एकूण मागणी / Total (₹)</span>
+                  </div>
+                  <div class="tax-entry-row">
+                    <div class="bi"><span class="mr">घरपट्टी</span><span class="en">House Tax</span></div>
+                    <input id="n9e_d_houseArr" type="number" step="1" min="0" value="0" />
+                    <input id="n9e_d_houseCur" type="number" step="1" min="0" value="0" />
+                    <output id="n9e_t_house">₹0</output>
+                  </div>
+                  <div class="tax-entry-row">
+                    <div class="bi"><span class="mr">विजकर</span><span class="en">Light Tax</span></div>
+                    <input id="n9e_d_lightArr" type="number" step="1" min="0" value="0" />
+                    <input id="n9e_d_lightCur" type="number" step="1" min="0" value="0" />
+                    <output id="n9e_t_light">₹0</output>
+                  </div>
+                  <div class="tax-entry-row">
+                    <div class="bi"><span class="mr">आरोग्यकर</span><span class="en">Health Tax</span></div>
+                    <input id="n9e_d_healthArr" type="number" step="1" min="0" value="0" />
+                    <input id="n9e_d_healthCur" type="number" step="1" min="0" value="0" />
+                    <output id="n9e_t_health">₹0</output>
+                  </div>
+                  <div class="tax-entry-row">
+                    <div class="bi"><span class="mr">पाणीपट्टी</span><span class="en">Water Tax</span></div>
+                    <input id="n9e_d_waterArr" type="number" step="1" min="0" value="0" />
+                    <input id="n9e_d_waterCur" type="number" step="1" min="0" value="0" />
+                    <output id="n9e_t_water">₹0</output>
+                  </div>
+                  <div class="tax-entry-foot">
+                    <div class="bi"><span class="mr">एकूण कर मागणी</span><span class="en">Grand Total Demand</span></div>
+                    <output id="n9e_t_arr">₹0</output>
+                    <output id="n9e_t_cur">₹0</output>
+                    <output id="n9e_t_grand" class="grand-val">₹0</output>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="reset" class="btn btn-secondary">
+                  <span class="bi"><span class="mr">साफ करा</span><span class="en">Clear Form</span></span>
+                </button>
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span class="bi"><span class="mr">नमुना ९ मध्ये जतन करा</span><span class="en">Save to Namuna No. 9</span></span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Sub-panel C: Quick Payment Receipt Entry (Namuna 9) -->
+          <div id="entryTab-receipt" class="panel" hidden>
+            <div class="entry-form">
+              <div class="form-section">
+                <header class="form-section-header">
+                  <div class="step-num">9</div>
+                  <div class="bi">
+                    <h2 class="mr">मिळकत शोधा (नमुना ९ वसुली)</h2>
+                    <p class="en">Find Property / Taxpayer in Namuna No. 9 by Number or Name (Marathi or English)</p>
+                  </div>
+                </header>
+                <div class="picker-wrap">
+                  <div class="search-field">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="qr_search" type="search" placeholder="मिळकत क्र. (उदा. 2, 12, 25) किंवा नाव (उदा. Rajendra / राजेंद्र) टाईप करा…" autocomplete="off" />
+                  </div>
+                  <div id="qr_results" class="picker-results"></div>
+                </div>
+              </div>
+
+              <div id="qr_formArea" class="qr-empty-state">
+                <div class="bi">
+                  <p class="mr">वसुली नोंदवण्यासाठी वरून मिळकत निवडा</p>
+                  <p class="en">Select a property above to load live tax dues and record a receipt.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 5: Official Print Extract (Separate Namuna 8 OR Namuna 9 only) -->
+        <section id="view-extract" class="view" aria-label="उतारा व प्रिंट / Print Extract">
+          <div class="panel no-print">
+            <div class="toolbar">
+              <div class="search-field" style="flex:1; max-width: 520px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="ex_search" type="search" placeholder="उताऱ्यासाठी मालमत्ता क्र. किंवा नाव शोधा (उदा. 2, Hanuman, रायवाड)…" autocomplete="off" />
+              </div>
+              <div class="toolbar-right">
+                <select id="ex_mode" class="control-select" aria-label="Extract type">
+                  <option value="n8">नमुना नं. ८ उतारा / Namuna No. 8 Extract</option>
+                  <option value="n9">नमुना नं. ९ उतारा / Namuna No. 9 Extract</option>
+                </select>
+                <button id="printExtractBtn" class="btn btn-primary" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  <span class="bi"><span class="mr">प्रिंट करा</span><span class="en">Print A4 Extract</span></span>
+                </button>
+              </div>
+            </div>
+            <div id="ex_results" class="picker-results"></div>
+          </div>
+
+          <div id="extractSheet" class="extract-sheet"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal Overlay -->
+  <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true" hidden>
+    <div id="modalDialog" class="modal-dialog">
+      <header class="modal-header">
+        <div class="bi">
+          <h2 id="modalTitleMr" class="mr">संपादन</h2>
+          <p id="modalTitleEn" class="en">Edit Record</p>
+        </div>
+        <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="बंद करा / Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Embedded Seed Data (generated from Gs Book Loni.xlsx — Namuna 8 & 9 only) -->
+  <script src="data/loni-data.js"></script>
+  <!-- App Modules (Pure Vanilla JS — No React) -->
+  <script src="js/translit.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Raw Excel workbook (contains extra non-public sheets such as GP bank/member info)
+*.xlsx
+*.xls
+
+# Local DB / temp files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+.DS_Store
+Thumbs.db
