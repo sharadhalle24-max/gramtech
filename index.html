@@ -419,7 +419,8 @@
                       <th class="col-num"><div class="th-bi"><span class="mr">अ.क्र.</span><span class="en">Sr.</span></div></th>
                       <th class="col-prop"><div class="th-bi"><span class="mr">मालमत्ता क्र.</span><span class="en">Property No.</span></div></th>
                       <th class="col-plot"><div class="th-bi"><span class="mr">प्लॉट / सर्वे</span><span class="en">Plot / Survey</span></div></th>
-                      <th class="col-owner"><div class="th-bi"><span class="mr">मालकाचे नाव</span><span class="en">Owner Name</span></div></th>
+                      <th class="col-owner"><div class="th-bi"><span class="mr">मालकाचे नाव</span><span class="en">Owner Name / Relation</span></div></th>
+                      <th class="col-contact"><div class="th-bi"><span class="mr">लिंग / प्रवर्ग</span><span class="en">Gender / Category</span></div></th>
                       <th class="col-occ"><div class="th-bi"><span class="mr">भोगवटादार</span><span class="en">Occupier</span></div></th>
                       <th class="col-num"><div class="th-bi"><span class="mr">फुट (लां × रुं)</span><span class="en">Feet (L × W)</span></div></th>
                       <th class="col-num"><div class="th-bi"><span class="mr">क्षेत्रफळ (चौ.फु.)</span><span class="en">Area (Sq.Ft)</span></div></th>
@@ -584,6 +585,46 @@
                   <label class="field">
                     <span class="label-bi"><span class="mr">भोगवटादाराचे नाव (English)</span><span class="en">Occupier Name in English</span></span>
                     <input id="ce_occEn" name="occEn" type="text" value="Self" />
+                  </label>
+                </div>
+
+                <div class="form-grid grid-4">
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">लिंग</span><span class="en">Gender</span></span>
+                    <select id="ce_gender" name="gender">
+                      <option value="">— निवडा / Select —</option>
+                      <option value="Male">पुरुष / Male</option>
+                      <option value="Female">स्त्री / Female</option>
+                      <option value="Other">इतर / Other</option>
+                      <option value="Org">संस्था / Org / Trust</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">प्रवर्ग (जात प्रवर्ग)</span><span class="en">Category</span></span>
+                    <select id="ce_category" name="category">
+                      <option value="">— निवडा / Select —</option>
+                      <option value="OPEN">खुला / OPEN</option>
+                      <option value="OBC">इतर मागास / OBC</option>
+                      <option value="SC">अनु. जाती / SC</option>
+                      <option value="ST">अनु. जमाती / ST</option>
+                      <option value="VJ/NT">विमुक्त व भटके / VJ-NT</option>
+                      <option value="SBC">विशेष मागास / SBC</option>
+                      <option value="EWS">आ.दु.घ. / EWS</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">नाते प्रकार</span><span class="en">Relation (S/o, W/o, D/o)</span></span>
+                    <select id="ce_relType" name="relType">
+                      <option value="">— निवडा / Select —</option>
+                      <option value="S/o">S/o · मुलगा (Son of)</option>
+                      <option value="W/o">W/o · पत्नी (Wife of)</option>
+                      <option value="D/o">D/o · मुलगी (Daughter of)</option>
+                      <option value="C/o">C/o · द्वारे (Care of)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label-bi"><span class="mr">वडील / पतीचे नाव</span><span class="en">Relative Name (MR / EN)</span></span>
+                    <input id="ce_relNameMr" name="relNameMr" type="text" placeholder="उदा. नरसिंग रायवाड" />
                   </label>
                 </div>
 

@@ -170,6 +170,25 @@
     return ok;
   }
 
+  const GENDER_MR = { Male: 'पुरुष', Female: 'स्त्री', Other: 'इतर', Org: 'संस्था' };
+  const CATEGORY_MR = { OPEN: 'खुला', OBC: 'इ.मा.व.', SC: 'अ.जा.', ST: 'अ.ज.', 'VJ/NT': 'वि.भ.', SBC: 'वि.मा.प्र.', EWS: 'आ.दु.घ.' };
+
+  function genderCatCell(r) {
+    const g = r.gender || '';
+    const c = r.category || '';
+    if (!g && !c) return `<div class="cell-bi"><span class="mr" style="color:var(--text-en)">—</span><span class="en">Not set</span></div>`;
+    const mrTop = [g ? (GENDER_MR[g] || g) : '', c ? (CATEGORY_MR[c] || c) : ''].filter(Boolean).join(' · ');
+    const enBot = [g, c].filter(Boolean).join(' · ');
+    return `<div class="cell-bi"><span class="mr">${esc(mrTop)}</span><span class="en">${esc(enBot)}</span></div>`;
+  }
+
+  function relLineHtml(r) {
+    if (!r.relType && !r.relNameMr) return '';
+    const txt = [r.relType || '', r.relNameMr || ''].filter(Boolean).join(' ');
+    const enTxt = r.relNameEn && r.relNameEn !== r.relNameMr ? ` (${r.relNameEn})` : '';
+    return `<span class="money-sub" style="color:var(--accent)">${esc(txt + enTxt)}</span>`;
+  }
+
   function todayISO() {
     const d = new Date();
     const pad = (x) => String(x).padStart(2, '0');
@@ -490,6 +509,7 @@
       if (!q) return true;
       const hay = [
         r.propNo, r.plotNo, r.ownerMr, r.ownerEn,
+        r.relType, r.relNameMr, r.relNameEn, r.gender, r.category,
         r.occupierMr, r.occupierEn, r.mobile, r.aadhar, r.addrMr, r.addrEn,
       ].join(' ').toLowerCase();
       return hay.includes(q);
@@ -577,7 +597,8 @@
             ${r.note ? `<div style="margin-top:3px" title="${esc(r.note)}"><span class="badge badge-pending"><span>त्रुटी</span><span class="en">Check</span></span></div>` : ''}
           </td>
           <td class="col-plot">${r.plotNo ? esc(r.plotNo) : '<span style="color:#94a3b8">—</span>'}</td>
-          <td class="col-owner"><div class="owner-with-avatar">${avatarBadge(r.ownerEn, r.ownerMr, r.propNo)}${biCell(r.ownerMr, r.ownerEn, { emptyWarn: true })}</div></td>
+          <td class="col-owner"><div class="owner-with-avatar">${avatarBadge(r.ownerEn, r.ownerMr, r.propNo)}<div>${biCell(r.ownerMr, r.ownerEn, { emptyWarn: true })}${relLineHtml(r)}</div></div></td>
+          <td class="col-contact">${genderCatCell(r)}</td>
           <td class="col-occ">${biCell(r.occupierMr, r.occupierEn)}</td>
           <td class="col-num">
             <span class="money-main">${c.lenFt || 0} × ${c.widFt || 0}</span>
@@ -601,7 +622,7 @@
           </td>
         </tr>
       `;
-    }).join('') : `<tr><td colspan="11" class="empty-cell">कोणत्याही नोंदी सापडल्या नाहीत / No matching Namuna 8 records found.</td></tr>`;
+    }).join('') : `<tr><td colspan="12" class="empty-cell">कोणत्याही नोंदी सापडल्या नाहीत / No matching Namuna 8 records found.</td></tr>`;
 
     $('tbodyN8').querySelectorAll('[data-edit-n8]').forEach((b) => {
       b.addEventListener('click', () => openN8Modal(b.dataset.editN8));
@@ -827,6 +848,7 @@
       gpEn: S.store.meta.villageEn || 'Loni',
       plotNo: '', lgdCode: S.store.meta.lgdCode || '179972',
       propNo: '', ownerMr: '', ownerEn: '',
+      gender: '', category: '', relType: '', relNameMr: '', relNameEn: '',
       occupierMr: 'स्वता', occupierEn: 'Self',
       lenFt: 0, widFt: 0, lenM: 0, widM: 0, rate: 10.76,
       mobile: '', aadhar: '', addrMr: 'लोणी', addrEn: 'Loni', note: '',
@@ -869,6 +891,40 @@
           <label class="field">
             <span class="label-bi"><span class="mr">भोगवटादार (English)</span><span class="en">Occupier (English)</span></span>
             <input name="occupierEn" id="m8_occEn" type="text" value="${esc(r.occupierEn)}" />
+          </label>
+        </div>
+
+        <div class="form-grid grid-4">
+          <label class="field">
+            <span class="label-bi"><span class="mr">लिंग</span><span class="en">Gender</span></span>
+            <select name="gender">
+              <option value="">— निवडा —</option>
+              <option value="Male" ${r.gender === 'Male' ? 'selected' : ''}>पुरुष / Male</option>
+              <option value="Female" ${r.gender === 'Female' ? 'selected' : ''}>स्त्री / Female</option>
+              <option value="Other" ${r.gender === 'Other' ? 'selected' : ''}>इतर / Other</option>
+              <option value="Org" ${r.gender === 'Org' ? 'selected' : ''}>संस्था / Org</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-bi"><span class="mr">प्रवर्ग</span><span class="en">Category</span></span>
+            <select name="category">
+              <option value="">— निवडा —</option>
+              ${['OPEN', 'OBC', 'SC', 'ST', 'VJ/NT', 'SBC', 'EWS'].map((cat) => `<option value="${cat}" ${r.category === cat ? 'selected' : ''}>${CATEGORY_MR[cat]} / ${cat}</option>`).join('')}
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-bi"><span class="mr">नाते प्रकार</span><span class="en">S/o · W/o · D/o</span></span>
+            <select name="relType">
+              <option value="">— निवडा —</option>
+              <option value="S/o" ${r.relType === 'S/o' ? 'selected' : ''}>S/o · मुलगा</option>
+              <option value="W/o" ${r.relType === 'W/o' ? 'selected' : ''}>W/o · पत्नी</option>
+              <option value="D/o" ${r.relType === 'D/o' ? 'selected' : ''}>D/o · मुलगी</option>
+              <option value="C/o" ${r.relType === 'C/o' ? 'selected' : ''}>C/o · द्वारे</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-bi"><span class="mr">नातेवाईकाचे नाव</span><span class="en">Father / Husband</span></span>
+            <input name="relNameMr" type="text" value="${esc(r.relNameMr || '')}" placeholder="उदा. नरसिंग रायवाड" />
           </label>
         </div>
 
@@ -984,6 +1040,11 @@
             plotNo: form.plotNo.value.trim(),
             ownerMr,
             ownerEn: form.ownerEn.value.trim() || T.transliterate(ownerMr),
+            gender: form.gender.value,
+            category: form.category.value,
+            relType: form.relType.value,
+            relNameMr: form.relNameMr.value.trim(),
+            relNameEn: T.transliterate(form.relNameMr.value.trim()),
             occupierMr: form.occupierMr.value.trim() || 'स्वता',
             occupierEn: form.occupierEn.value.trim() || T.transliterate(form.occupierMr.value || 'स्वता'),
             lenFt: num(form.lenFt.value),
@@ -1412,6 +1473,8 @@
           </div>
           <div class="extract-kv">
             <div class="kv-box"><span class="lbl-mr">मालकाचे नाव</span><span class="lbl-en">Owner Name</span><span class="val-mr">${esc(r8.ownerMr || '—')}</span><span class="val-en">${esc(r8.ownerEn || '—')}</span></div>
+            <div class="kv-box"><span class="lbl-mr">नाते (S/o, W/o, D/o)</span><span class="lbl-en">Relation / Relative Name</span><span class="val-mr">${esc([r8.relType, r8.relNameMr].filter(Boolean).join(' ') || '—')}</span><span class="val-en">${esc([r8.relType, r8.relNameEn].filter(Boolean).join(' ') || '')}</span></div>
+            <div class="kv-box"><span class="lbl-mr">लिंग / प्रवर्ग</span><span class="lbl-en">Gender / Category</span><span class="val-mr">${esc([GENDER_MR[r8.gender] || r8.gender, CATEGORY_MR[r8.category] || r8.category].filter(Boolean).join(' · ') || '—')}</span><span class="val-en">${esc([r8.gender, r8.category].filter(Boolean).join(' · '))}</span></div>
             <div class="kv-box"><span class="lbl-mr">भोगवटादाराचे नाव</span><span class="lbl-en">Occupier Name</span><span class="val-mr">${esc(r8.occupierMr || '—')}</span><span class="val-en">${esc(r8.occupierEn || '—')}</span></div>
             <div class="kv-box"><span class="lbl-mr">पत्ता / गाव</span><span class="lbl-en">Address / Village</span><span class="val-mr">${esc(r8.addrMr || 'लोणी')}</span><span class="val-en">${esc(r8.addrEn || 'Loni')}</span></div>
             <div class="kv-box"><span class="lbl-mr">लांबी × रुंदी (फुट)</span><span class="lbl-en">Dimensions (Feet)</span><span class="val-mr">${c.lenFt} × ${c.widFt} फूट</span><span class="val-en">${c.areaSqFt.toFixed(2)} Sq. Ft.</span></div>
@@ -1980,6 +2043,11 @@
         lgdCode: $('ce_lgdCode').value.trim() || '179972',
         propNo,
         ownerMr, ownerEn,
+        gender: $('ce_gender').value,
+        category: $('ce_category').value,
+        relType: $('ce_relType').value,
+        relNameMr: $('ce_relNameMr').value.trim(),
+        relNameEn: T.transliterate($('ce_relNameMr').value.trim()),
         occupierMr: occMr, occupierEn: occEn,
         lenFt: num($('ce_lenFt').value),
         widFt: num($('ce_widFt').value),

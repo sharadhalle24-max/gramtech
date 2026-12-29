@@ -288,6 +288,8 @@
     const headers = [
       'Sr No', 'Gram Panchayat (MR)', 'Gram Panchayat (EN)', 'Plot/Survey No',
       'GP LGD Code', 'Property No', 'Owner Name (MR)', 'Owner Name (EN)',
+      'Relation Type', 'Relative Name (MR)', 'Relative Name (EN)',
+      'Gender', 'Category',
       'Occupier (MR)', 'Occupier (EN)', 'Length (ft)', 'Width (ft)',
       'Length (m)', 'Width (m)', 'Area (Sq.Ft)', 'Rate Factor',
       'Area (Sq.M)', 'Area Meter Calc (Sq.M)', 'Mobile', 'Aadhaar',
@@ -298,7 +300,10 @@
       const c = calcN8(r);
       rows.push([
         r.srNo, r.gpMr, r.gpEn, r.plotNo, r.lgdCode, r.propNo,
-        r.ownerMr, r.ownerEn, r.occupierMr, r.occupierEn,
+        r.ownerMr, r.ownerEn,
+        r.relType || '', r.relNameMr || '', r.relNameEn || '',
+        r.gender || '', r.category || '',
+        r.occupierMr, r.occupierEn,
         c.lenFt, c.widFt, c.lenM, c.widM,
         c.areaSqFt.toFixed(2), c.rate, c.areaSqM.toFixed(2), c.areaMeterCalc.toFixed(2),
         r.mobile, r.aadhar, r.addrMr, r.addrEn, r.note || '',
