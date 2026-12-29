@@ -1615,7 +1615,7 @@
     if ($('navCountUsers')) $('navCountUsers').textContent = String(totalCnt);
 
     $('kpiStripUsers').innerHTML = `<div class="kpi-grid">
-      ${pastelCardHtml({ tone: 'rose', iconSvg: ICONS.bell, titleMr: 'अॅडमिन', titleEn: 'Admin (Full + Delete)', countLabel: `सक्रिय: ${adminCnt}`, valText: 'Full Access' })}
+      ${pastelCardHtml({ tone: 'rose', iconSvg: ICONS.bell, titleMr: 'ॲडमिन', titleEn: 'Admin (Full + Delete)', countLabel: `सक्रिय: ${adminCnt}`, valText: 'Full Access' })}
       ${pastelCardHtml({ tone: 'sun', iconSvg: ICONS.clock, titleMr: 'ऑपरेटर', titleEn: 'Operator (Add / Edit)', countLabel: `सक्रिय: ${opCnt}`, valText: 'Data Entry' })}
       ${pastelCardHtml({ tone: 'sky', iconSvg: ICONS.file, titleMr: 'दर्शक (वाचन)', titleEn: 'Viewer (Read-Only)', countLabel: `सक्रिय: ${viewCnt}`, valText: 'View Only' })}
       ${pastelCardHtml({ tone: 'mint', iconSvg: ICONS.check, titleMr: 'एकूण खाती', titleEn: 'Total Staff Accounts', countLabel: `नोंदी: ${totalCnt}`, valText: 'Protected RLS' })}
