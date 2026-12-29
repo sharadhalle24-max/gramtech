@@ -1593,14 +1593,14 @@
           <button type="button" id="exp_json" class="btn btn-secondary"><span class="bi"><span class="mr">बॅकअप डाऊनलोड</span><span class="en">Save Backup (.json)</span></span></button>
         </div>
 
-        <div class="export-card" ${A.canWrite() ? '' : 'style="opacity:0.6"'}>
+        <div class="export-card" ${A.isAdmin() ? '' : 'style="opacity:0.6"'}>
           <div>
             <span class="mr">बॅकअप रिस्टोअर करा</span>
-            <span class="en">Restore from Backup JSON${A.canWrite() ? '' : ' (Admin/Operator only)'}</span>
-            <p>पूर्वीचा JSON बॅकअप परत लोड करा.</p>
+            <span class="en">Restore from Backup JSON${A.isAdmin() ? ' (Admin Password Required)' : ' (Admin Only)'}</span>
+            <p>${A.isAdmin() ? 'डेटा ओव्हरराइट होण्यापासून रोखण्यासाठी ॲडमिन पासवर्ड आवश्यक असेल.' : 'फक्त ॲडमिन खात्याला बॅकअप रिस्टोअर करण्याचा अधिकार आहे.'}</p>
           </div>
-          <label class="btn btn-secondary" style="cursor:${A.canWrite() ? 'pointer' : 'not-allowed'}">
-            <input id="imp_json" type="file" accept=".json,application/json" hidden ${A.canWrite() ? '' : 'disabled'} />
+          <label class="btn btn-secondary" style="cursor:${A.isAdmin() ? 'pointer' : 'not-allowed'}">
+            <input id="imp_json" type="file" accept=".json,application/json" hidden ${A.isAdmin() ? '' : 'disabled'} />
             <span class="bi"><span class="mr">फाईल निवडा</span><span class="en">Choose .json File</span></span>
           </label>
         </div>
@@ -1629,19 +1629,26 @@
         showToast('बॅकअप डाऊनलोड झाला', 'JSON backup downloaded');
       });
       root.querySelector('#imp_json').addEventListener('change', async (e) => {
-        if (!ensureCanWrite()) return;
+        if (!A.isAdmin()) {
+          showToast('फक्त ॲडमिनला परवानगी आहे', 'Only Admin accounts can restore backups.', 'warn');
+          return;
+        }
         const file = e.target.files?.[0];
         if (!file) return;
+        let data;
         try {
           const text = await file.text();
-          const data = JSON.parse(text);
-          await S.importAll(data);
-          closeModal();
-          showToast('बॅकअप रिस्टोअर झाला!', 'Backup imported to Supabase');
-          renderActiveView();
+          data = JSON.parse(text);
+          if (!data || !Array.isArray(data.namuna8) || !Array.isArray(data.namuna9)) {
+            throw new Error('Invalid backup format (missing namuna8 / namuna9 arrays).');
+          }
         } catch (err) {
-          handleAuthError(err);
+          showToast('अवैध बॅकअप फाईल', err.message || 'Could not read JSON backup', 'error');
+          e.target.value = '';
+          return;
         }
+        e.target.value = '';
+        openRestoreConfirmModal(file.name, data);
       });
       root.querySelector('#sync_cloud').addEventListener('click', async () => {
         try {
@@ -1650,6 +1657,89 @@
           showToast('डेटा सिंक झाला!', 'Latest cloud records loaded');
           renderActiveView();
         } catch (err) {
+          handleAuthError(err);
+        }
+      });
+    });
+  }
+
+  function openRestoreConfirmModal(fileName, data) {
+    const n8Count = data.namuna8.length;
+    const n9Count = data.namuna9.length;
+    const adminEmail = A.state.profile?.email || '';
+
+    const body = `
+      <form id="restoreConfirmForm" class="form-section" style="gap:14px">
+        <div class="audit-item tone-warn">
+          <div>
+            <div class="mr">सावधान: डेटा ओव्हरराइट संरक्षण (Password Protected Restore)</div>
+            <div class="en">File: <strong>${esc(fileName)}</strong> — Namuna 8: <strong>${n8Count.toLocaleString('en-IN')}</strong> rows · Namuna 9: <strong>${n9Count.toLocaleString('en-IN')}</strong> rows. Matching records in Supabase will be overwritten.</div>
+          </div>
+        </div>
+
+        <div id="rc_error" class="login-error" role="alert" hidden></div>
+
+        <label class="field">
+          <span class="label-bi">
+            <span class="mr">ॲडमिन पासवर्ड प्रविष्ट करा *</span>
+            <span class="en">Verify password for ${esc(adminEmail)}</span>
+          </span>
+          <input id="rc_password" type="password" required autocomplete="current-password" placeholder="Enter your Admin password" />
+        </label>
+
+        <label class="remember-check" style="font-size:12px">
+          <input id="rc_ack" type="checkbox" required />
+          <span>होय, मला या बॅकअपद्वारे नोंदी अद्ययावत / ओव्हरराइट करायच्या आहेत. / I confirm overwriting matching records.</span>
+        </label>
+
+        <div class="form-actions">
+          <button type="button" id="rc_cancel" class="btn btn-secondary"><span class="bi"><span class="mr">रद्द करा</span><span class="en">Cancel</span></span></button>
+          <button type="submit" id="rc_submit" class="btn btn-primary"><span class="bi"><span class="mr">पासवर्ड तपासून रिस्टोअर करा</span><span class="en">Verify &amp; Restore</span></span></button>
+        </div>
+      </form>
+    `;
+
+    openModal('बॅकअप रिस्टोअर पडताळणी', 'Confirm Admin Password to Restore Data', body, (root) => {
+      root.querySelector('#rc_cancel').addEventListener('click', closeModal);
+      root.querySelector('#restoreConfirmForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = root.querySelector('#rc_error');
+        const pwd = root.querySelector('#rc_password').value;
+        const ack = root.querySelector('#rc_ack').checked;
+        errEl.hidden = true;
+
+        if (!ack || !pwd) {
+          errEl.textContent = 'कृपया पासवर्ड लिहा व पुष्टी चेकबॉक्स निवडा. / Enter password and tick confirmation.';
+          errEl.hidden = false;
+          return;
+        }
+
+        const btn = root.querySelector('#rc_submit');
+        btn.disabled = true;
+        btn.querySelector('.mr').textContent = 'पडताळणी होत आहे…';
+        btn.querySelector('.en').textContent = 'Verifying…';
+
+        const ok = await A.verifyPassword(pwd);
+        if (!ok) {
+          errEl.textContent = 'चुकीचा ॲडमिन पासवर्ड! डेटा सुरक्षित आहे आणि बदललेला नाही. / Incorrect password — restore cancelled, data untouched.';
+          errEl.hidden = false;
+          btn.disabled = false;
+          btn.querySelector('.mr').textContent = 'पासवर्ड तपासून रिस्टोअर करा';
+          btn.querySelector('.en').textContent = 'Verify & Restore';
+          root.querySelector('#rc_password').focus();
+          return;
+        }
+
+        btn.querySelector('.mr').textContent = 'रिस्टोअर होत आहे…';
+        btn.querySelector('.en').textContent = 'Uploading to Supabase…';
+
+        try {
+          await S.importAll(data);
+          closeModal();
+          showToast('बॅकअप सुरक्षितपणे रिस्टोअर झाला!', `Restored ${n8Count} Namuna 8 & ${n9Count} Namuna 9 records`);
+          renderActiveView();
+        } catch (err) {
+          btn.disabled = false;
           handleAuthError(err);
         }
       });

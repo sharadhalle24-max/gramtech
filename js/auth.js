@@ -216,6 +216,23 @@
     }
   }
 
+  async function verifyPassword(password) {
+    const email = authState.profile?.email;
+    if (!email || !password) return false;
+    try {
+      await authFetch('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: String(email).trim().toLowerCase(),
+          password: String(password),
+        }),
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function sendPasswordReset(email) {
     if (!authState.configured) {
       throw new Error('Supabase is not configured yet.');
@@ -276,6 +293,7 @@
     restoreSession,
     signIn,
     signOut,
+    verifyPassword,
     sendPasswordReset,
     restFetch,
     adminAction,
