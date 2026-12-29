@@ -1,10 +1,9 @@
-/* GP Loni — Offline Service Worker for WebAPK / PWA */
-const CACHE_NAME = 'sr-gramtech-cache-v15';
+/* SR GramTech — Offline Service Worker (clean URLs, no .html links) */
+const CACHE_NAME = 'sr-gramtech-cache-v16';
 const ASSETS = [
   './',
-  './index.html',
   './styles.css',
-  './birth-form.html',
+  './birth-form/',
   './birth-form.css',
   './manifest.webmanifest',
   './js/auth-config.js',
@@ -41,16 +40,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so GitHub Pages updates arrive quickly; cache-first for assets
   if (event.request.mode === 'navigate') {
+    const isBirthForm = url.pathname.includes('/birth-form');
+    const fallback = isBirthForm ? './birth-form/' : './';
     event.respondWith(
       fetch(event.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(fallback, copy));
           return res;
         })
-        .catch(() => caches.match('./index.html')),
+        .catch(() => caches.match(fallback)),
     );
     return;
   }
