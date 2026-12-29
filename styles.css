@@ -1625,12 +1625,15 @@ button.audit-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-
   border: 1pt solid #000 !important;
   padding: 6px 9px !important;
   vertical-align: middle;
-  background: #fff !important;
   color: #000 !important;
 }
 .a4-table th {
   text-align: left;
   font-weight: 700;
+  background: #f4f4f4 !important;
+}
+.a4-table td {
+  background: #fff !important;
 }
 .a4-table .col-sr { width: 44px; text-align: center; }
 .a4-table .col-lbl { width: 225px; font-weight: 600; }
@@ -1715,12 +1718,19 @@ body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
   .view { display: none !important; }
   body:not(.printing-birth-form) #view-extract { display: flex !important; }
   body.printing-birth-form .app-shell { display: none !important; }
-  body.printing-birth-form .admin-birth-print-sheet { display: block !important; }
+  body.printing-birth-form .admin-birth-print-sheet { display: block !important; width: 100% !important; }
+  body.printing-birth-form .admin-birth-print-sheet .a4-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 4mm 6mm !important;
+    max-width: none !important;
+  }
   .a4-table, .a4-table th, .a4-table td,
   .a4-digit-table, .a4-digit-table td {
     border: 1pt solid #000 !important;
     border-collapse: collapse !important;
   }
+  .a4-table th { background: #f4f4f4 !important; }
   .digit-cell { border-right: 1pt solid #000 !important; }
   .digit-cell:last-child { border-right: 0 !important; }
   .extract-card { box-shadow: none !important; border: 1.5px solid #000 !important; border-radius: 0 !important; break-inside: avoid; page-break-inside: avoid; padding: 18px 22px !important; }

@@ -1927,9 +1927,11 @@
           createdAt: rec.created_at,
         })}</div>`;
         document.body.classList.add('printing-birth-form');
+        const cleanup = () => document.body.classList.remove('printing-birth-form');
+        window.addEventListener('afterprint', cleanup, { once: true });
         setTimeout(() => {
           window.print();
-          document.body.classList.remove('printing-birth-form');
+          setTimeout(cleanup, 1500);
         }, 120);
       });
       root.querySelector('#ba_editForm')?.addEventListener('submit', async (e) => {

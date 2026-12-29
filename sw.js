@@ -1,5 +1,5 @@
 /* SR GramTech — Offline Service Worker (clean URLs, no .html links) */
-const CACHE_NAME = 'sr-gramtech-cache-v20';
+const CACHE_NAME = 'sr-gramtech-cache-v21';
 const ASSETS = [
   './',
   './styles.css',
