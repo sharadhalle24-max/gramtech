@@ -133,10 +133,6 @@
               <input id="f_birthPlace" type="text" value="${esc(d.birthPlace)}" />
             </label>
           </div>
-          <label class="bf-field">
-            <span class="bf-label"><span class="mr">नोंदणी क्रमांक (असल्यास)</span><span class="en">Registration Number (Optional)</span></span>
-            <input id="f_regNo" type="text" value="${esc(d.regNo)}" placeholder="असल्यास लिहा / Leave blank if unknown" />
-          </label>
         `;
       } else if (i === 1) {
         body.innerHTML = `
@@ -316,7 +312,6 @@
         d.personName = $('f_personName').value.trim();
         d.dob = $('f_dob').value;
         d.birthPlace = $('f_birthPlace').value.trim() || 'लोणी';
-        d.regNo = $('f_regNo').value.trim();
         if (!d.personName) { showError('कृपया व्यक्तीचे नाव लिहा / Please enter person name.'); return false; }
         if (!d.dob) { showError('कृपया जन्म दिनांक निवडा / Please select date of birth.'); return false; }
       } else if (i === 1) {
@@ -389,7 +384,6 @@
           row('व्यक्तीचे नाव', d.personName),
           row('जन्म दिनांक', formatDisplayDate(d.dob)),
           row('जन्म ठिकाण', d.birthPlace),
-          row('नोंदणी क्रमांक', d.regNo || '—'),
         ]),
         group('आई व वडिलांचे नाव / Parents', 1, [
           row('वडिलांचे नाव', d.fatherName),
