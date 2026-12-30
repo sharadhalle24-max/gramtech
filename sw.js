@@ -1,8 +1,9 @@
 /* SR GramTech — Offline Service Worker (clean URLs, no .html links) */
-const CACHE_NAME = 'sr-gramtech-cache-v26';
+const CACHE_NAME = 'sr-gramtech-cache-v27';
 const ASSETS = [
   './',
   './styles.css',
+  './mobile.css',
   './birth-form/',
   './birth-form.css',
   './manifest.webmanifest',

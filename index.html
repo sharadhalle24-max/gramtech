@@ -13,7 +13,11 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>ग्रामपंचायत लोणी — नमुना नं. ८, नमुना नं. ९ | GP Loni</title>
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="mobile.css?v=27" />
 </head>
 <body>
   <a href="#mainContent" class="skip-link">मुख्य मजकुराकडे जा / Skip to main content</a>
@@ -330,6 +334,7 @@
         </div>
         <!-- View 1: Dashboard -->
         <section id="view-dashboard" class="view active" aria-label="डॅशबोर्ड / Dashboard">
+          <div id="mobDashView" class="mob-only"></div>
           <div id="kpiGrid"></div>
 
           <div class="dashboard-grid">
@@ -394,6 +399,7 @@
 
         <!-- View 2: Namuna 8 -->
         <section id="view-namuna8" class="view" aria-label="नमुना नं. ८ / Namuna 8">
+          <div id="mobN8View" class="mob-only"></div>
           <div id="kpiStripN8" class="kpi-strip-panel"></div>
 
           <div class="table-card-wrap">
@@ -463,6 +469,7 @@
 
         <!-- View 3: Namuna 9 -->
         <section id="view-namuna9" class="view" aria-label="नमुना नं. ९ / Namuna 9">
+          <div id="mobN9View" class="mob-only"></div>
           <div id="kpiStripN9" class="kpi-strip-panel"></div>
 
           <div class="table-card-wrap">
@@ -933,6 +940,25 @@
         </section>
       </main>
     </div>
+
+    <!-- Floating Dark Mobile Bottom Navigation Pill (<= 768px only) -->
+    <nav id="mobileBottomNav" class="mob-bottom-nav no-print" aria-label="मोबाईल नेव्हिगेशन / Mobile navigation">
+      <button type="button" class="mob-nav-btn active" data-mob-view="dashboard" aria-label="डॅशबोर्ड / Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-view="namuna8" aria-label="नमुना ८ / Namuna 8">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      </button>
+      <button id="mobNavEntryBtn" type="button" class="mob-nav-btn mob-nav-plus" data-mob-view="entry" aria-label="नवीन नोंद / Data Entry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="mob-nav-btn" data-mob-view="namuna9" aria-label="नमुना ९ / Namuna 9">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6"/></svg>
+      </button>
+      <button id="mobMoreBtn" type="button" class="mob-nav-btn" aria-label="अधिक पर्याय / More menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+      </button>
+    </nav>
   </div>
 
   <!-- Reusable Modal Overlay -->
@@ -958,13 +984,13 @@
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Supabase Public Config & Auth Client (NO village data bundled publicly!) -->
-  <script src="js/auth-config.js?v=26"></script>
-  <script src="js/auth.js?v=26"></script>
+  <script src="js/auth-config.js?v=27"></script>
+  <script src="js/auth.js?v=27"></script>
   <!-- App Modules (Pure Vanilla JS — No React) -->
-  <script src="js/translit.js?v=26"></script>
-  <script src="js/birth-print.js?v=26"></script>
-  <script src="js/store.js?v=26"></script>
-  <script src="js/charts.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/translit.js?v=27"></script>
+  <script src="js/birth-print.js?v=27"></script>
+  <script src="js/store.js?v=27"></script>
+  <script src="js/charts.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>
