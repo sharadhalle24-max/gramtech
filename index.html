@@ -2,8 +2,8 @@
 <html lang="mr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f46c1c" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101114" />
   <meta name="description" content="Gram Panchayat Loni — Bilingual Namuna No. 8 and Namuna No. 9 Data Management Dashboard" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,12 +12,11 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <title>ग्रामपंचायत लोणी — नमुना नं. ८, नमुना नं. ९ | GP Loni</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" />
-  <link rel="stylesheet" href="styles.css?v=27" />
-  <link rel="stylesheet" href="mobile.css?v=27" />
+  <title>ग्रामपंचायत लोणी — नमुना नं. ८, नमुना नं. ९ | GP Loni</title>
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body>
   <a href="#mainContent" class="skip-link">मुख्य मजकुराकडे जा / Skip to main content</a>
@@ -332,9 +331,23 @@
             </span>
           </button>
         </div>
+        <!-- Mobile Secondary View Header (shown only on entry/extract/births/users <=768px) -->
+        <div id="mobSubHeader" class="mob-only mob-sub-header no-print">
+          <button id="mobSubBackBtn" class="mob-circle-btn" type="button" aria-label="डॅशबोर्डवर जा / Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="mob-sub-titles">
+            <h2 id="mobSubTitleMr" class="mob-sub-mr">—</h2>
+            <p id="mobSubTitleEn" class="mob-sub-en">—</p>
+          </div>
+          <button id="mobSubSearchBtn" class="mob-circle-btn" type="button" aria-label="शोधा / Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
+          </button>
+        </div>
+
         <!-- View 1: Dashboard -->
         <section id="view-dashboard" class="view active" aria-label="डॅशबोर्ड / Dashboard">
-          <div id="mobDashView" class="mob-only"></div>
+          <div id="mobDashboard" class="mob-only mob-dashboard" aria-label="मोबाईल डॅशबोर्ड / Mobile Dashboard"></div>
           <div id="kpiGrid"></div>
 
           <div class="dashboard-grid">
@@ -399,7 +412,26 @@
 
         <!-- View 2: Namuna 8 -->
         <section id="view-namuna8" class="view" aria-label="नमुना नं. ८ / Namuna 8">
-          <div id="mobN8View" class="mob-only"></div>
+          <div id="mobN8Wrap" class="mob-only mob-cards-wrap">
+            <div class="mob-search-head">
+              <div class="mob-search-title-row">
+                <h1 class="mob-search-title">मालमत्ता नोंदवही</h1>
+                <span id="mobN8CountPill" class="mob-count-pill">नमुना ८</span>
+              </div>
+              <p class="mob-search-sub">Namuna No. 8 · कर आकारणी नोंदवही</p>
+            </div>
+            <div class="mob-search-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
+              <input id="mobSearchN8" type="search" placeholder="नाव किंवा क्रमांक" aria-label="Search Namuna 8" autocomplete="off" />
+              <button id="mobClearSearchN8" class="mob-search-clear" type="button" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div id="mobChipsN8" class="mob-chips-row" role="tablist" aria-label="Namuna 8 mobile filters"></div>
+            <div id="mobN8Results" class="mob-results-stack"></div>
+            <div id="mobPagerN8" class="mob-pager"></div>
+          </div>
+
           <div id="kpiStripN8" class="kpi-strip-panel"></div>
 
           <div class="table-card-wrap">
@@ -469,7 +501,26 @@
 
         <!-- View 3: Namuna 9 -->
         <section id="view-namuna9" class="view" aria-label="नमुना नं. ९ / Namuna 9">
-          <div id="mobN9View" class="mob-only"></div>
+          <div id="mobN9Wrap" class="mob-only mob-cards-wrap">
+            <div class="mob-search-head">
+              <div class="mob-search-title-row">
+                <h1 class="mob-search-title">मालमत्ता शोधा</h1>
+                <span id="mobN9CountPill" class="mob-count-pill">नमुना ९</span>
+              </div>
+              <p class="mob-search-sub">Namuna No. 9 · मागणी, वसुली व बाकी</p>
+            </div>
+            <div class="mob-search-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
+              <input id="mobSearchN9" type="search" placeholder="नाव किंवा क्रमांक" aria-label="Search Namuna 9" autocomplete="off" />
+              <button id="mobClearSearchN9" class="mob-search-clear" type="button" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div id="mobChipsN9" class="mob-chips-row" role="tablist" aria-label="Namuna 9 mobile filters"></div>
+            <div id="mobN9Results" class="mob-results-stack"></div>
+            <div id="mobPagerN9" class="mob-pager"></div>
+          </div>
+
           <div id="kpiStripN9" class="kpi-strip-panel"></div>
 
           <div class="table-card-wrap">
@@ -941,24 +992,85 @@
       </main>
     </div>
 
-    <!-- Floating Dark Mobile Bottom Navigation Pill (<= 768px only) -->
-    <nav id="mobileBottomNav" class="mob-bottom-nav no-print" aria-label="मोबाईल नेव्हिगेशन / Mobile navigation">
-      <button type="button" class="mob-nav-btn active" data-mob-view="dashboard" aria-label="डॅशबोर्ड / Home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>
+    <!-- Mobile Floating Bottom Navigation Dock (Mockup A & B — NO Option C) -->
+    <nav id="mobBottomDock" class="mob-only mob-bottom-dock no-print" aria-label="मोबाईल मेनू / Mobile Navigation">
+      <button class="mob-dock-btn active" type="button" data-mob-nav="dashboard" aria-label="डॅशबोर्ड / Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10H3z"/></svg>
       </button>
-      <button type="button" class="mob-nav-btn" data-mob-view="namuna8" aria-label="नमुना ८ / Namuna 8">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <button class="mob-dock-btn" type="button" data-mob-nav="namuna8" aria-label="नमुना नं. ८ / Namuna 8">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
       </button>
-      <button id="mobNavEntryBtn" type="button" class="mob-nav-btn mob-nav-plus" data-mob-view="entry" aria-label="नवीन नोंद / Data Entry">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <button id="mobDockAddBtn" class="mob-dock-btn mob-dock-add" type="button" data-mob-nav="entry" aria-label="नवीन नोंद / Add Entry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button type="button" class="mob-nav-btn" data-mob-view="namuna9" aria-label="नमुना ९ / Namuna 9">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6"/></svg>
+      <button class="mob-dock-btn" type="button" data-mob-nav="namuna9" aria-label="नमुना नं. ९ / Namuna 9">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6"/></svg>
       </button>
-      <button id="mobMoreBtn" type="button" class="mob-nav-btn" aria-label="अधिक पर्याय / More menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+      <button id="mobMoreBtn" class="mob-dock-btn" type="button" aria-label="अधिक पर्याय / More" aria-expanded="false" aria-controls="mobMoreSheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
       </button>
     </nav>
+
+    <!-- Mobile "More" Bottom Sheet -->
+    <div id="mobMoreSheet" class="mob-only mob-more-overlay no-print" hidden>
+      <div class="mob-more-backdrop" id="mobMoreBackdrop"></div>
+      <div class="mob-more-panel" role="dialog" aria-modal="true" aria-label="अधिक पर्याय / More Menu">
+        <div class="mob-sheet-handle" aria-hidden="true"></div>
+        <div class="mob-more-head">
+          <div class="mob-more-profile">
+            <div id="mobMoreAvatar" class="mob-more-avatar" aria-hidden="true">GP</div>
+            <div class="mob-more-info">
+              <div class="mob-more-name-row">
+                <strong id="mobMoreName">कार्यालय, लोणी</strong>
+                <span id="mobMoreRoleBadge" class="mob-role-pill">ADMIN</span>
+              </div>
+              <span id="mobMoreEmail" class="mob-more-email">Tal. Udgir · LGD 179972</span>
+            </div>
+          </div>
+          <button id="mobMoreCloseBtn" class="mob-circle-btn" type="button" aria-label="बंद करा / Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="mob-more-grid">
+          <button class="mob-more-tile tone-lav" type="button" data-mob-nav="births">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <span>जन्म अर्ज</span>
+            <small>Birth Apps</small>
+          </button>
+          <button class="mob-more-tile tone-sky" type="button" data-mob-nav="extract">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>उतारा प्रिंट</span>
+            <small>Print Extract</small>
+          </button>
+          <button id="mobMoreUsersTile" class="mob-more-tile tone-peach" type="button" data-mob-nav="users" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>वापरकर्ते</span>
+            <small>User Mgmt</small>
+          </button>
+          <button id="mobMoreExportBtn" class="mob-more-tile tone-lime" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>निर्यात बॅकअप</span>
+            <small>CSV &amp; Backup</small>
+          </button>
+        </div>
+
+        <button id="mobInstallBtn" class="mob-more-row" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 7v7m0 0-3-3m3 3 3-3"/></svg>
+          <span>ॲप इन्स्टॉल करा / Install WebAPK</span>
+        </button>
+
+        <div class="mob-theme-row" role="group" aria-label="Theme">
+          <button id="mobThemeLightBtn" class="mob-theme-pill active" type="button">Light</button>
+          <button id="mobThemeDarkBtn" class="mob-theme-pill" type="button">Dark</button>
+        </div>
+
+        <button id="mobSignOutBtn" class="mob-more-row mob-signout-row" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>बाहेर पडा / Sign Out</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Reusable Modal Overlay -->
@@ -984,13 +1096,13 @@
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Supabase Public Config & Auth Client (NO village data bundled publicly!) -->
-  <script src="js/auth-config.js?v=27"></script>
-  <script src="js/auth.js?v=27"></script>
+  <script src="js/auth-config.js?v=28"></script>
+  <script src="js/auth.js?v=28"></script>
   <!-- App Modules (Pure Vanilla JS — No React) -->
-  <script src="js/translit.js?v=27"></script>
-  <script src="js/birth-print.js?v=27"></script>
-  <script src="js/store.js?v=27"></script>
-  <script src="js/charts.js?v=27"></script>
-  <script src="js/app.js?v=27"></script>
+  <script src="js/translit.js?v=28"></script>
+  <script src="js/birth-print.js?v=28"></script>
+  <script src="js/store.js?v=28"></script>
+  <script src="js/charts.js?v=28"></script>
+  <script src="js/app.js?v=28"></script>
 </body>
 </html>

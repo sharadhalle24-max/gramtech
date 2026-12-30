@@ -17,6 +17,8 @@
     view: 'dashboard',
     n8: { search: '', filter: 'all', sort: 'sr_asc', page: 1 },
     n9: { search: '', filter: 'all', sort: 'sr_asc', page: 1 },
+    selectedN8Id: null,
+    selectedN9Id: null,
     extractProp: '2',
     extractMode: 'n8',
     quickReceiptId: null,
@@ -94,7 +96,42 @@
     document.documentElement.setAttribute('data-theme', theme);
     $('themeLightBtn')?.classList.toggle('active', theme === 'light');
     $('themeDarkBtn')?.classList.toggle('active', theme === 'dark');
+    $('mobThemeLightBtn')?.classList.toggle('active', theme === 'light');
+    $('mobThemeDarkBtn')?.classList.toggle('active', theme === 'dark');
     try { localStorage.setItem('gp_loni_theme', theme); } catch { }
+  }
+
+  function mobInitial(nameMr, nameEn) {
+    const clean = String(nameMr || nameEn || '').trim();
+    if (!clean) return '•';
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const seg = new Intl.Segmenter('mr', { granularity: 'grapheme' });
+        const first = seg.segment(clean)[Symbol.iterator]().next();
+        if (first && first.value) return first.value.segment.toUpperCase();
+      }
+    } catch { }
+    return Array.from(clean)[0].toUpperCase();
+  }
+
+  function mobAvatarTone(seed) {
+    const tones = ['peach', 'sky', 'lime', 'lav'];
+    const sum = Math.abs(String(seed || '0').split('').reduce((a, ch) => a + ch.charCodeAt(0), 0));
+    return tones[sum % tones.length];
+  }
+
+  function openMobMoreSheet() {
+    const sheet = $('mobMoreSheet');
+    if (!sheet) return;
+    sheet.hidden = false;
+    $('mobMoreBtn')?.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeMobMoreSheet() {
+    const sheet = $('mobMoreSheet');
+    if (!sheet) return;
+    sheet.hidden = true;
+    $('mobMoreBtn')?.setAttribute('aria-expanded', 'false');
   }
 
   function pastelCardHtml({ tone, iconSvg, titleMr, titleEn, countLabel, valText, targetNav, targetFilter }) {
@@ -197,28 +234,11 @@
   }
 
   /* -------------------- Navigation -------------------- */
-  function syncMobileViewChrome(viewName) {
-    Object.keys(VIEW_TITLES).forEach((v) => {
-      document.body.classList.toggle(`mob-view-${v}`, v === viewName);
-    });
-    document.querySelectorAll('#mobileBottomNav [data-mob-view]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.mobView === viewName);
-    });
-  }
-
-  function mobAvatarHtml(nameEn, nameMr, seed, isWhite = false) {
-    const src = (nameMr || nameEn || '—').trim();
-    const ch = src === '—' ? '?' : src.charAt(0).toUpperCase();
-    const cls = isWhite ? 'mob-av-white' : `mob-av-${Math.abs(String(seed || ch).split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 4}`;
-    return `<div class="mob-avatar ${cls}" aria-hidden="true">${esc(ch)}</div>`;
-  }
-
   function setView(viewName, opts = {}) {
     if (!VIEW_TITLES[viewName]) viewName = 'dashboard';
     if (viewName === 'entry' && !A.canWrite()) viewName = 'dashboard';
     if (viewName === 'users' && !A.isAdmin()) viewName = 'dashboard';
     state.view = viewName;
-    syncMobileViewChrome(viewName);
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === viewName);
@@ -230,15 +250,37 @@
     $('pageTitleMr').textContent = VIEW_TITLES[viewName].mr;
     $('pageTitleEn').innerHTML = `नोंदणी विभाग &rsaquo; <span class="crumb-accent">${esc(VIEW_TITLES[viewName].en)}</span>`;
 
+    // Sync mobile header & floating bottom dock (Mockup A & B — NO Option C)
+    const isSubView = ['entry', 'extract', 'births', 'users'].includes(viewName);
+    document.body.classList.toggle('mob-sub-view', isSubView);
+    if ($('mobSubTitleMr')) $('mobSubTitleMr').textContent = VIEW_TITLES[viewName].mr;
+    if ($('mobSubTitleEn')) $('mobSubTitleEn').textContent = VIEW_TITLES[viewName].en;
+    document.querySelectorAll('.mob-dock-btn[data-mob-nav]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mobNav === viewName);
+    });
+    const moreActive = ['births', 'extract', 'users'].includes(viewName);
+    $('mobMoreBtn')?.classList.toggle('active', moreActive);
+
     closeSidebar();
+    closeMobMoreSheet();
 
     if (opts.filter) {
       if (viewName === 'namuna8') { state.n8.filter = opts.filter; state.n8.page = 1; }
       if (viewName === 'namuna9') { state.n9.filter = opts.filter; state.n9.page = 1; }
     }
     if (opts.search !== undefined) {
-      if (viewName === 'namuna8') { state.n8.search = opts.search; $('searchN8').value = opts.search; state.n8.page = 1; }
-      if (viewName === 'namuna9') { state.n9.search = opts.search; $('searchN9').value = opts.search; state.n9.page = 1; }
+      if (viewName === 'namuna8') {
+        state.n8.search = opts.search;
+        $('searchN8').value = opts.search;
+        if ($('mobSearchN8')) $('mobSearchN8').value = opts.search;
+        state.n8.page = 1;
+      }
+      if (viewName === 'namuna9') {
+        state.n9.search = opts.search;
+        $('searchN9').value = opts.search;
+        if ($('mobSearchN9')) $('mobSearchN9').value = opts.search;
+        state.n9.page = 1;
+      }
     }
     if (opts.extractMode) {
       state.extractMode = opts.extractMode;
@@ -253,7 +295,6 @@
 
   function renderActiveView() {
     updateSidebarBadges();
-    syncMobileViewChrome(state.view);
     switch (state.view) {
       case 'dashboard': renderDashboard(); break;
       case 'namuna8': renderNamuna8(); break;
@@ -272,7 +313,6 @@
     // Hide write/entry controls for Read-Only (viewer) role
     const navEntry = document.querySelector('.nav-item[data-view="entry"]');
     if (navEntry) navEntry.hidden = !canWrite;
-    if ($('mobNavEntryBtn')) $('mobNavEntryBtn').hidden = !canWrite;
     if ($('quickAddBtn')) $('quickAddBtn').hidden = !canWrite;
     if ($('quickReceiptBtn')) $('quickReceiptBtn').hidden = !canWrite;
     if ($('addN8Btn')) $('addN8Btn').hidden = !canWrite;
@@ -280,6 +320,9 @@
 
     // Show User Management tab strictly to admins
     if ($('navUsersBtn')) $('navUsersBtn').hidden = !isAdmin;
+    // Sync mobile dock & More sheet role controls
+    if ($('mobDockAddBtn')) $('mobDockAddBtn').hidden = !canWrite;
+    if ($('mobMoreUsersTile')) $('mobMoreUsersTile').hidden = !isAdmin;
 
     // Show subtle Read-Only badge next to breadcrumb if viewer
     if (state.view === 'entry' && !canWrite) state.view = 'dashboard';
@@ -310,6 +353,11 @@
         badgeEl.hidden = false;
       }
       if ($('operatorAvatar')) $('operatorAvatar').textContent = name.slice(0, 2).toUpperCase();
+      // Sync mobile More sheet profile card
+      if ($('mobMoreName')) $('mobMoreName').textContent = name;
+      if ($('mobMoreEmail')) $('mobMoreEmail').textContent = profile.email || '';
+      if ($('mobMoreRoleBadge')) $('mobMoreRoleBadge').textContent = roleLabel;
+      if ($('mobMoreAvatar')) $('mobMoreAvatar').textContent = name.slice(0, 2).toUpperCase();
     }
     applyRoleUI();
   }
@@ -440,6 +488,7 @@
     // Top 8 pending properties
     topList.sort((a, b) => b.c.balance - a.c.balance);
     const top8 = topList.slice(0, 8);
+    renderMobDashboard(n8, n9, totalDemand, totalColl, totalBal, topList);
     $('topDefaulters').innerHTML = top8.length
       ? top8.map(({ r, c }) => `
         <button class="list-row" type="button" data-open-n9="${esc(r.id)}">
@@ -520,93 +569,309 @@
         setView(btn.dataset.auditNav, { filter: btn.dataset.auditFilter });
       });
     });
+  }
 
-    // Screen A: Mobile Dashboard (<= 768px only)
-    const mobDash = $('mobDashView');
-    if (mobDash) {
-      const pctNum = Math.min(100, Math.max(0, Number(collPct) || 0));
-      const pctLabel = `${Math.round(pctNum)}%`;
-      const top4 = topList.slice(0, 4);
-      mobDash.innerHTML = `
-        <div class="mob-greet-row">
-          <div>
-            <div class="mob-greet-sub">नमस्कार · ग्रामपंचायत</div>
-            <div class="mob-greet-title">ग्रामपंचायत लोणी</div>
-          </div>
-          <button id="mobDashSearchBtn" class="mob-circle-btn" type="button" aria-label="मालमत्ता शोधा / Search">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
-          </button>
+  function renderMobDashboard(n8, n9, totalDemand, totalColl, totalBal, topList) {
+    const host = $('mobDashboard');
+    if (!host) return;
+    const pct = totalDemand > 0 ? Math.min(100, Math.max(0, Math.round((totalColl / totalDemand) * 100))) : 0;
+    const profile = A.state.profile;
+    const greetWho = profile?.display_name || 'ग्रामपंचायत कार्यालय';
+    const top5 = topList.slice(0, 5);
+
+    host.innerHTML = `
+      <div class="mob-home-head">
+        <div style="min-width:0;flex:1">
+          <div class="mob-home-greet">नमस्कार · ${esc(greetWho)}</div>
+          <h1 class="mob-home-title">ग्रामपंचायत लोणी</h1>
         </div>
+        <button id="mobHomeSearchBtn" class="mob-circle-btn" type="button" aria-label="मालमत्ता शोधा / Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
+        </button>
+      </div>
 
-        <button id="mobHeroCollBtn" class="mob-hero-card" type="button">
-          <div class="mob-hero-meta">
-            <span class="mob-hero-label">एकूण वसुली</span>
-            <span class="mob-hero-val">${esc(formatCompactINR(totalColl))}</span>
-            <span class="mob-hero-sub">मागणी ${esc(formatCompactINR(totalDemand))}</span>
-          </div>
-          <div class="mob-donut" style="--pct:${pctNum}%" aria-label="Recovery ${pctLabel}">
-            <div class="mob-donut-inner">${pctLabel}</div>
+      <button class="mob-hero-card" type="button" data-mob-goto="namuna9" data-mob-filter="has_coll">
+        <div style="min-width:0">
+          <div class="mob-hero-label">एकूण वसुली</div>
+          <div class="mob-hero-val">${esc(formatCompactINR(totalColl))}</div>
+          <div class="mob-hero-sub">मागणी ${esc(formatCompactINR(totalDemand))}</div>
+        </div>
+        <div class="mob-ring" style="background:conic-gradient(#d9ff57 ${pct}%, var(--m-ring-track) 0)">
+          <div class="mob-ring-inner">${pct}%</div>
+        </div>
+      </button>
+
+      <div class="mob-kpi-pair">
+        <button class="mob-kpi-tile is-lime" type="button" data-mob-goto="namuna9" data-mob-filter="pending">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6"/></svg>
+          <div>
+            <div class="mob-kpi-val">${esc(formatCompactINR(totalBal))}</div>
+            <div class="mob-kpi-lbl">बाकी Pending</div>
           </div>
         </button>
+        <button class="mob-kpi-tile is-lav" type="button" data-mob-goto="namuna8" data-mob-filter="all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10H3z"/></svg>
+          <div>
+            <div class="mob-kpi-val">${n8.length.toLocaleString('en-IN')}</div>
+            <div class="mob-kpi-lbl">मालमत्ता</div>
+          </div>
+        </button>
+      </div>
 
-        <div class="mob-kpi-row">
-          <button class="mob-kpi-tile mob-kpi-lime" type="button" data-mob-nav="namuna9" data-mob-filter="pending">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6"/></svg>
-            <div>
-              <div class="mob-kpi-val">${esc(formatCompactINR(totalBal))}</div>
-              <div class="mob-kpi-label">बाकी Pending</div>
+      <div class="mob-sec-row">
+        <span class="mob-sec-title">सर्वाधिक थकबाकी</span>
+        <button class="mob-sec-link" type="button" data-mob-goto="namuna9" data-mob-filter="pending">सर्व पहा →</button>
+      </div>
+
+      ${top5.length ? top5.map(({ r, c }) => `
+        <button class="mob-row-card" type="button" data-mob-open-n9="${esc(r.id)}">
+          <div class="mob-row-left">
+            <div class="mob-row-avatar tone-${mobAvatarTone(r.propNo || r.ownerMr)}" aria-hidden="true">${esc(mobInitial(r.ownerMr, r.ownerEn))}</div>
+            <div class="mob-row-text">
+              <div class="mob-row-name">${esc(r.ownerMr || r.ownerEn || 'नाव रिक्त')}</div>
+              <div class="mob-row-sub">मालमत्ता ${esc(r.propNo || '—')}</div>
             </div>
-          </button>
-          <button class="mob-kpi-tile mob-kpi-lav" type="button" data-mob-nav="namuna8" data-mob-filter="all">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>
-            <div>
-              <div class="mob-kpi-val">${n8.length.toLocaleString('en-IN')}</div>
-              <div class="mob-kpi-label">मालमत्ता</div>
-            </div>
-          </button>
-        </div>
+          </div>
+          <div class="mob-row-amt">${esc(formatINR(c.balance))}</div>
+        </button>
+      `).join('') : `<div class="mob-empty-card">सर्व कर वसुली पूर्ण आहे! / All taxes collected!</div>`}
+    `;
 
-        <div class="mob-sec-head">
-          <span class="mob-sec-title">सर्वाधिक थकबाकी</span>
-          <button class="mob-sec-link" type="button" data-mob-nav="namuna9" data-mob-filter="pending">सर्व पहा ›</button>
-        </div>
+    host.querySelector('#mobHomeSearchBtn')?.addEventListener('click', () => {
+      setView('namuna9');
+      setTimeout(() => $('mobSearchN9')?.focus(), 80);
+    });
+    host.querySelectorAll('[data-mob-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.mobGoto, { filter: btn.dataset.mobFilter }));
+    });
+    host.querySelectorAll('[data-mob-open-n9]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (A.canWrite()) openN9Modal(btn.dataset.mobOpenN9, 'collect');
+        else {
+          const rec = S.store.namuna9.find((x) => x.id === btn.dataset.mobOpenN9);
+          if (rec) setView('extract', { extractProp: rec.propNo, extractMode: 'n9' });
+        }
+      });
+    });
+  }
 
-        <div class="mob-card-list">
-          ${top4.length ? top4.map(({ r, c }) => `
-            <button class="mob-row-card" type="button" data-mob-open-n9="${esc(r.id)}">
-              <div class="mob-row-left">
-                ${mobAvatarHtml(r.ownerEn, r.ownerMr, r.propNo)}
-                <div class="mob-row-text">
-                  <div class="mob-row-name">${esc(r.ownerMr || r.ownerEn || 'अनामिक')}</div>
-                  <div class="mob-row-sub">मालमत्ता ${esc(r.propNo || '—')}</div>
-                </div>
-              </div>
-              <div class="mob-row-amt">${esc(formatINR(c.balance))}</div>
-            </button>
-          `).join('') : `<div class="mob-empty">सर्व कर वसुली पूर्ण आहे!</div>`}
-        </div>
-      `;
+  function renderMobNamuna8(all, filtered, pageRows, totalPages, counts) {
+    const chipsHost = $('mobChipsN8');
+    const resultsHost = $('mobN8Results');
+    const pagerHost = $('mobPagerN8');
+    if (!chipsHost || !resultsHost || !pagerHost) return;
 
-      mobDash.querySelector('#mobDashSearchBtn')?.addEventListener('click', () => {
-        setView('namuna9');
-        setTimeout(() => $('mobSearchN9')?.focus(), 80);
+    if ($('mobN8CountPill')) $('mobN8CountPill').textContent = `${filtered.length.toLocaleString('en-IN')} / ${all.length.toLocaleString('en-IN')}`;
+    const inp = $('mobSearchN8');
+    if (inp && document.activeElement !== inp) inp.value = state.n8.search;
+    if ($('mobClearSearchN8')) $('mobClearSearchN8').hidden = !state.n8.search;
+
+    const chips = [
+      { id: 'all', label: `सर्व All (${all.length})` },
+      { id: 'missing_contact', label: `संपर्क नाही (${counts.noContCnt})` },
+      { id: 'missing_meta', label: `अपूर्ण (${counts.incCnt})` },
+      { id: 'with_meter', label: `मीटर (${counts.meterCnt})` },
+      { id: 'duplicate', label: `दुहेरी (${counts.dupCnt})` },
+      { id: 'zero_area', label: `शून्य क्षेत्र (${counts.zeroCnt})` },
+    ];
+    chipsHost.innerHTML = chips.map((c) => `
+      <button type="button" class="mob-chip${state.n8.filter === c.id ? ' active' : ''}" data-mob-chip8="${c.id}">${esc(c.label)}</button>
+    `).join('');
+    chipsHost.querySelectorAll('[data-mob-chip8]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.n8.filter = b.dataset.mobChip8;
+        state.n8.page = 1;
+        state.selectedN8Id = null;
+        renderNamuna8();
       });
-      mobDash.querySelector('#mobHeroCollBtn')?.addEventListener('click', () => {
-        setView('namuna9', { filter: 'has_coll' });
-      });
-      mobDash.querySelectorAll('[data-mob-nav]').forEach((btn) => {
-        btn.addEventListener('click', () => setView(btn.dataset.mobNav, { filter: btn.dataset.mobFilter }));
-      });
-      mobDash.querySelectorAll('[data-mob-open-n9]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (A.canWrite()) openN9Modal(btn.dataset.mobOpenN9, 'collect');
-          else {
-            const rec = S.store.namuna9.find((x) => x.id === btn.dataset.mobOpenN9);
-            if (rec) setView('extract', { extractProp: rec.propNo, extractMode: 'n9' });
-          }
-        });
-      });
+    });
+
+    if (!pageRows.length) {
+      resultsHost.innerHTML = `<div class="mob-empty-card">कोणतीही नमुना ८ नोंद सापडली नाही / No matching Namuna 8 records.</div>`;
+      pagerHost.innerHTML = '';
+      return;
     }
+
+    const featured = pageRows.find((x) => x.id === state.selectedN8Id) || pageRows[0];
+    state.selectedN8Id = featured.id;
+    const fc = calcN8(featured);
+    const fDup = featured.propNo && S.store.dupN8Props.has(featured.propNo);
+    const fFlag = !featured.ownerMr || !featured.propNo || Boolean(featured.note);
+    const fBadge = fDup ? 'दुहेरी DUP' : fFlag ? 'तपासा CHECK' : (featured.category || 'नमुना ८');
+    const rest = pageRows.filter((x) => x.id !== featured.id);
+
+    resultsHost.innerHTML = `
+      <div class="mob-feat-card">
+        <div class="mob-feat-top">
+          <div class="mob-feat-id">
+            <div class="mob-row-avatar tone-white" aria-hidden="true">${esc(mobInitial(featured.ownerMr, featured.ownerEn))}</div>
+            <div class="mob-row-text">
+              <div class="mob-feat-name">${esc(featured.ownerMr || featured.ownerEn || 'नाव रिक्त')}</div>
+              <div class="mob-feat-sub">मालमत्ता ${esc(featured.propNo || '—')}${featured.plotNo ? ` · प्लॉट ${esc(featured.plotNo)}` : ''}</div>
+            </div>
+          </div>
+          <div class="mob-feat-status">${esc(fBadge)}</div>
+        </div>
+        <div class="mob-feat-big">${fc.areaSqM.toFixed(1)} चौ.मी.</div>
+        <div class="mob-feat-meta">${fc.lenFt || 0}×${fc.widFt || 0} ft (${fc.areaSqFt.toFixed(0)} चौ.फु.)${featured.mobile ? ` · ${esc(featured.mobile)}` : ' · मोबाईल नाही'}</div>
+        <div class="mob-feat-actions">
+          ${A.canWrite() ? `<button class="mob-pill-btn is-dark" type="button" data-mob-edit8="${esc(featured.id)}">संपादन Edit</button>` : ''}
+          <button class="mob-pill-btn ${A.canWrite() ? 'is-white' : 'is-dark is-full'}" type="button" data-mob-print8="${esc(featured.propNo)}">उतारा Print</button>
+        </div>
+      </div>
+
+      ${rest.map((r) => {
+      const c = calcN8(r);
+      const isFlag = !r.ownerMr || !r.propNo || Boolean(r.note);
+      return `
+          <button class="mob-row-card" type="button" data-mob-pick8="${esc(r.id)}">
+            <div class="mob-row-left">
+              <div class="mob-row-avatar tone-${mobAvatarTone(r.propNo || r.ownerMr)}" aria-hidden="true">${esc(mobInitial(r.ownerMr, r.ownerEn))}</div>
+              <div class="mob-row-text">
+                <div class="mob-row-name">${esc(r.ownerMr || r.ownerEn || 'नाव रिक्त')}</div>
+                <div class="mob-row-sub">मालमत्ता ${esc(r.propNo || '—')}${r.mobile ? ` · ${esc(r.mobile)}` : ''}</div>
+              </div>
+            </div>
+            <div class="mob-row-amt${isFlag ? ' is-warn' : ''}">${isFlag ? '⚠ तपासा' : `${c.areaSqM.toFixed(0)} चौ.मी.`}</div>
+          </button>
+        `;
+    }).join('')}
+    `;
+
+    resultsHost.querySelector('[data-mob-edit8]')?.addEventListener('click', (e) => {
+      openN8Modal(e.currentTarget.dataset.mobEdit8);
+    });
+    resultsHost.querySelector('[data-mob-print8]')?.addEventListener('click', (e) => {
+      setView('extract', { extractProp: e.currentTarget.dataset.mobPrint8, extractMode: 'n8' });
+    });
+    resultsHost.querySelectorAll('[data-mob-pick8]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.selectedN8Id = b.dataset.mobPick8;
+        renderNamuna8();
+        $('mobN8Results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    pagerHost.innerHTML = totalPages > 1 ? `
+      <button type="button" class="mob-pager-btn" id="mobPrev8" ${state.n8.page <= 1 ? 'disabled' : ''}>← मागील</button>
+      <span class="mob-pager-info">${state.n8.page} / ${totalPages}</span>
+      <button type="button" class="mob-pager-btn" id="mobNext8" ${state.n8.page >= totalPages ? 'disabled' : ''}>पुढील →</button>
+    ` : '';
+    pagerHost.querySelector('#mobPrev8')?.addEventListener('click', () => {
+      if (state.n8.page > 1) { state.n8.page--; state.selectedN8Id = null; renderNamuna8(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    pagerHost.querySelector('#mobNext8')?.addEventListener('click', () => {
+      if (state.n8.page < totalPages) { state.n8.page++; state.selectedN8Id = null; renderNamuna8(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+  }
+
+  function renderMobNamuna9(all, filtered, pageRows, totalPages, counts) {
+    const chipsHost = $('mobChipsN9');
+    const resultsHost = $('mobN9Results');
+    const pagerHost = $('mobPagerN9');
+    if (!chipsHost || !resultsHost || !pagerHost) return;
+
+    if ($('mobN9CountPill')) $('mobN9CountPill').textContent = `${filtered.length.toLocaleString('en-IN')} / ${all.length.toLocaleString('en-IN')}`;
+    const inp = $('mobSearchN9');
+    if (inp && document.activeElement !== inp) inp.value = state.n9.search;
+    if ($('mobClearSearchN9')) $('mobClearSearchN9').hidden = !state.n9.search;
+
+    const chips = [
+      { id: 'all', label: 'सर्व All' },
+      { id: 'pending', label: 'बाकी Due' },
+      { id: 'paid', label: 'भरले Paid' },
+      { id: 'has_coll', label: 'वसुली Coll' },
+      { id: 'mismatch', label: `फक्त न.९ (${counts.aFlag})` },
+      { id: 'water', label: 'पाणी Water' },
+      { id: 'zero', label: 'शून्य Zero' },
+    ];
+    chipsHost.innerHTML = chips.map((c) => `
+      <button type="button" class="mob-chip${state.n9.filter === c.id ? ' active' : ''}" data-mob-chip9="${c.id}">${esc(c.label)}</button>
+    `).join('');
+    chipsHost.querySelectorAll('[data-mob-chip9]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.n9.filter = b.dataset.mobChip9;
+        state.n9.page = 1;
+        state.selectedN9Id = null;
+        renderNamuna9();
+      });
+    });
+
+    if (!pageRows.length) {
+      resultsHost.innerHTML = `<div class="mob-empty-card">कोणतीही नमुना ९ नोंद सापडली नाही / No matching Namuna 9 records.</div>`;
+      pagerHost.innerHTML = '';
+      return;
+    }
+
+    const featured = pageRows.find((x) => x.id === state.selectedN9Id) || pageRows[0];
+    state.selectedN9Id = featured.id;
+    const fc = calcN9(featured);
+    const fStatusText = fc.status === 'paid' ? '✓ भरले PAID' : fc.status === 'partial' ? 'अंशत: PARTIAL' : fc.status === 'zero' ? 'शून्य ZERO' : 'बाकी DUE';
+    const rest = pageRows.filter((x) => x.id !== featured.id);
+
+    resultsHost.innerHTML = `
+      <div class="mob-feat-card">
+        <div class="mob-feat-top">
+          <div class="mob-feat-id">
+            <div class="mob-row-avatar tone-white" aria-hidden="true">${esc(mobInitial(featured.ownerMr, featured.ownerEn))}</div>
+            <div class="mob-row-text">
+              <div class="mob-feat-name">${esc(featured.ownerMr || featured.ownerEn || 'नाव रिक्त')}</div>
+              <div class="mob-feat-sub">मालमत्ता ${esc(featured.propNo || '—')}</div>
+            </div>
+          </div>
+          <div class="mob-feat-status">${esc(fStatusText)}</div>
+        </div>
+        <div class="mob-feat-big">${fc.status === 'paid' ? '✓ भरले' : esc(formatINR(fc.balance))}</div>
+        <div class="mob-feat-meta">मागणी ${esc(formatINR(fc.totalDemand))} · वसुली ${esc(formatINR(fc.totalCollection))}${fc.rebate > 0 ? ` · सुट ${esc(formatINR(fc.rebate))}` : ''}</div>
+        <div class="mob-feat-actions">
+          ${A.canWrite() ? `<button class="mob-pill-btn is-dark" type="button" data-mob-collect9="${esc(featured.id)}">वसुली Collect</button>` : ''}
+          <button class="mob-pill-btn ${A.canWrite() ? 'is-white' : 'is-dark is-full'}" type="button" data-mob-print9="${esc(featured.propNo)}">उतारा Print</button>
+        </div>
+      </div>
+
+      ${rest.map((r) => {
+      const c = calcN9(r);
+      const isPaid = c.status === 'paid';
+      return `
+          <button class="mob-row-card" type="button" data-mob-pick9="${esc(r.id)}">
+            <div class="mob-row-left">
+              <div class="mob-row-avatar tone-${isPaid ? 'lime' : mobAvatarTone(r.propNo || r.ownerMr)}" aria-hidden="true">${esc(mobInitial(r.ownerMr, r.ownerEn))}</div>
+              <div class="mob-row-text">
+                <div class="mob-row-name">${esc(r.ownerMr || r.ownerEn || 'नाव रिक्त')}</div>
+                <div class="mob-row-sub">मालमत्ता ${esc(r.propNo || '—')}</div>
+              </div>
+            </div>
+            <div class="mob-row-amt${isPaid ? ' is-paid' : ''}">${isPaid ? '✓ भरले' : esc(formatINR(c.balance))}</div>
+          </button>
+        `;
+    }).join('')}
+    `;
+
+    resultsHost.querySelector('[data-mob-collect9]')?.addEventListener('click', (e) => {
+      openN9Modal(e.currentTarget.dataset.mobCollect9, 'collect');
+    });
+    resultsHost.querySelector('[data-mob-print9]')?.addEventListener('click', (e) => {
+      setView('extract', { extractProp: e.currentTarget.dataset.mobPrint9, extractMode: 'n9' });
+    });
+    resultsHost.querySelectorAll('[data-mob-pick9]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.selectedN9Id = b.dataset.mobPick9;
+        renderNamuna9();
+        $('mobN9Results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    pagerHost.innerHTML = totalPages > 1 ? `
+      <button type="button" class="mob-pager-btn" id="mobPrev9" ${state.n9.page <= 1 ? 'disabled' : ''}>← मागील</button>
+      <span class="mob-pager-info">${state.n9.page} / ${totalPages}</span>
+      <button type="button" class="mob-pager-btn" id="mobNext9" ${state.n9.page >= totalPages ? 'disabled' : ''}>पुढील →</button>
+    ` : '';
+    pagerHost.querySelector('#mobPrev9')?.addEventListener('click', () => {
+      if (state.n9.page > 1) { state.n9.page--; state.selectedN9Id = null; renderNamuna9(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    pagerHost.querySelector('#mobNext9')?.addEventListener('click', () => {
+      if (state.n9.page < totalPages) { state.n9.page++; state.selectedN9Id = null; renderNamuna9(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
   }
 
   /* -------------------- View 2: Namuna 8 -------------------- */
@@ -754,118 +1019,7 @@
       renderNamuna8();
     });
 
-    // Screen B (Namuna 8): Mobile Search + Cards (<= 768px only)
-    const mobN8 = $('mobN8View');
-    if (mobN8) {
-      if (!mobN8.querySelector('#mobSearchN8')) {
-        mobN8.innerHTML = `
-          <div class="mob-page-title">मालमत्ता नोंद (न. ८)</div>
-          <div class="mob-search-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
-            <input id="mobSearchN8" type="search" placeholder="नाव किंवा मालमत्ता क्रमांक" aria-label="Search Namuna 8" />
-            <button id="mobClearN8" class="mob-search-clear" type="button" aria-label="Clear" hidden>×</button>
-          </div>
-          <div id="mobN8Body" style="display:flex;flex-direction:column;gap:12px"></div>
-        `;
-        const inp = mobN8.querySelector('#mobSearchN8');
-        const deb = debounce(() => {
-          state.n8.search = inp.value;
-          if ($('searchN8')) $('searchN8').value = inp.value;
-          state.n8.page = 1;
-          renderNamuna8();
-        }, 160);
-        inp.addEventListener('input', () => {
-          mobN8.querySelector('#mobClearN8').hidden = !inp.value;
-          deb();
-        });
-        mobN8.querySelector('#mobClearN8').addEventListener('click', () => {
-          inp.value = '';
-          state.n8.search = '';
-          if ($('searchN8')) $('searchN8').value = '';
-          state.n8.page = 1;
-          renderNamuna8();
-          inp.focus();
-        });
-      }
-      const inp8 = mobN8.querySelector('#mobSearchN8');
-      if (document.activeElement !== inp8) inp8.value = state.n8.search;
-      mobN8.querySelector('#mobClearN8').hidden = !state.n8.search;
-
-      const mChips8 = [
-        { id: 'all', lbl: 'सर्व All' },
-        { id: 'with_meter', lbl: 'मीटर Meters' },
-        { id: 'missing_contact', lbl: 'मोबाईल नाही' },
-        { id: 'missing_meta', lbl: 'अपूर्ण Flags' },
-        { id: 'duplicate', lbl: 'दुहेरी Dup' },
-        { id: 'zero_area', lbl: 'शून्य Zero' },
-      ];
-      const feat = pageRows[0];
-      const rest = pageRows.slice(1);
-      const body8 = mobN8.querySelector('#mobN8Body');
-      body8.innerHTML = `
-        <div class="mob-chip-row">
-          ${mChips8.map((c) => `<button type="button" class="mob-chip${state.n8.filter === c.id ? ' active' : ''}" data-m8-chip="${c.id}">${c.lbl}</button>`).join('')}
-        </div>
-        <div class="mob-result-meta">${filtered.length.toLocaleString('en-IN')} नोंदी · पृष्ठ ${state.n8.page}/${totalPages}</div>
-        ${feat ? (() => {
-          const fc = calcN8(feat);
-          return `
-            <div class="mob-feat-card">
-              <div class="mob-feat-top">
-                <div class="mob-feat-owner">
-                  ${mobAvatarHtml(feat.ownerEn, feat.ownerMr, feat.propNo, true)}
-                  <div class="mob-row-text">
-                    <div class="mob-feat-name">${esc(feat.ownerMr || feat.ownerEn || 'अनामिक')}</div>
-                    <div class="mob-feat-sub">मालमत्ता ${esc(feat.propNo || '—')}${feat.plotNo ? ' · प्लॉट ' + esc(feat.plotNo) : ''}</div>
-                  </div>
-                </div>
-                <div class="mob-feat-status">${feat.mobile ? '✓ संपर्क' : 'न. ८'}</div>
-              </div>
-              <div class="mob-feat-amount">${fc.areaSqFt.toFixed(0)} <span style="font-size:18px;font-weight:700">चौ.फु.</span></div>
-              <div class="mob-feat-actions">
-                ${A.canWrite() ? `<button type="button" class="mob-pill-btn mob-pill-dark" data-m8-edit="${esc(feat.id)}">संपादन Edit</button>` : ''}
-                <button type="button" class="mob-pill-btn mob-pill-white" data-m8-print="${esc(feat.propNo)}"${A.canWrite() ? '' : ' style="flex:1"'}>उतारा Print</button>
-              </div>
-            </div>
-          `;
-        })() : `<div class="mob-empty">कोणत्याही नोंदी सापडल्या नाहीत / No matching records.</div>`}
-        <div class="mob-card-list">
-          ${rest.map((r) => {
-            const rc = calcN8(r);
-            return `
-              <button class="mob-row-card" type="button" data-m8-row="${esc(r.id)}" data-m8-prop="${esc(r.propNo)}">
-                <div class="mob-row-left">
-                  ${mobAvatarHtml(r.ownerEn, r.ownerMr, r.propNo)}
-                  <div class="mob-row-text">
-                    <div class="mob-row-name">${esc(r.ownerMr || r.ownerEn || 'अनामिक')}</div>
-                    <div class="mob-row-sub">मालमत्ता ${esc(r.propNo || '—')}</div>
-                  </div>
-                </div>
-                <div class="mob-row-amt">${rc.areaSqFt.toFixed(0)} <span style="font-size:11px;font-weight:600;color:var(--mob-muted)">sq.ft</span></div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-        ${totalPages > 1 ? `
-          <div class="mob-pager">
-            <button type="button" class="mob-pager-btn" data-m8-page="${state.n8.page - 1}" ${state.n8.page <= 1 ? 'disabled' : ''}>‹ मागे</button>
-            <span class="mob-pager-info">${state.n8.page} / ${totalPages}</span>
-            <button type="button" class="mob-pager-btn" data-m8-page="${state.n8.page + 1}" ${state.n8.page >= totalPages ? 'disabled' : ''}>पुढे ›</button>
-          </div>
-        ` : ''}
-      `;
-      body8.querySelectorAll('[data-m8-chip]').forEach((b) => b.addEventListener('click', () => { state.n8.filter = b.dataset.m8Chip; state.n8.page = 1; renderNamuna8(); }));
-      body8.querySelectorAll('[data-m8-edit]').forEach((b) => b.addEventListener('click', () => openN8Modal(b.dataset.m8Edit)));
-      body8.querySelectorAll('[data-m8-print]').forEach((b) => b.addEventListener('click', () => setView('extract', { extractProp: b.dataset.m8Print, extractMode: 'n8' })));
-      body8.querySelectorAll('[data-m8-row]').forEach((b) => b.addEventListener('click', () => {
-        if (A.canWrite()) openN8Modal(b.dataset.m8Row);
-        else setView('extract', { extractProp: b.dataset.m8Prop, extractMode: 'n8' });
-      }));
-      body8.querySelectorAll('[data-m8-page]').forEach((b) => b.addEventListener('click', () => {
-        const p = Number(b.dataset.m8Page);
-        if (p >= 1 && p <= totalPages) { state.n8.page = p; renderNamuna8(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      }));
-    }
+    renderMobNamuna8(all, filtered, pageRows, totalPages, { incCnt, dupCnt, zeroCnt, meterCnt, noContCnt });
   }
 
   /* -------------------- View 3: Namuna 9 -------------------- */
@@ -1040,123 +1194,7 @@
       renderNamuna9();
     });
 
-    // Screen B (Namuna 9): Mobile Search + Cards (<= 768px only)
-    const mobN9 = $('mobN9View');
-    if (mobN9) {
-      if (!mobN9.querySelector('#mobSearchN9')) {
-        mobN9.innerHTML = `
-          <div class="mob-page-title">मालमत्ता शोधा</div>
-          <div class="mob-search-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg>
-            <input id="mobSearchN9" type="search" placeholder="नाव किंवा क्रमांक" aria-label="Search Namuna 9" />
-            <button id="mobClearN9" class="mob-search-clear" type="button" aria-label="Clear" hidden>×</button>
-          </div>
-          <div id="mobN9Body" style="display:flex;flex-direction:column;gap:12px"></div>
-        `;
-        const inp = mobN9.querySelector('#mobSearchN9');
-        const deb = debounce(() => {
-          state.n9.search = inp.value;
-          if ($('searchN9')) $('searchN9').value = inp.value;
-          state.n9.page = 1;
-          renderNamuna9();
-        }, 160);
-        inp.addEventListener('input', () => {
-          mobN9.querySelector('#mobClearN9').hidden = !inp.value;
-          deb();
-        });
-        mobN9.querySelector('#mobClearN9').addEventListener('click', () => {
-          inp.value = '';
-          state.n9.search = '';
-          if ($('searchN9')) $('searchN9').value = '';
-          state.n9.page = 1;
-          renderNamuna9();
-          inp.focus();
-        });
-      }
-      const inp9 = mobN9.querySelector('#mobSearchN9');
-      if (document.activeElement !== inp9) inp9.value = state.n9.search;
-      mobN9.querySelector('#mobClearN9').hidden = !state.n9.search;
-
-      const mChips9 = [
-        { id: 'all', lbl: 'सर्व All' },
-        { id: 'pending', lbl: 'बाकी Due' },
-        { id: 'paid', lbl: 'भरले Paid' },
-        { id: 'has_coll', lbl: 'वसुली' },
-        { id: 'mismatch', lbl: 'फक्त न.९' },
-        { id: 'water', lbl: 'पाणीपट्टी' },
-        { id: 'rebate', lbl: 'सुट Rebate' },
-        { id: 'zero', lbl: 'शून्य' },
-      ];
-      const feat = pageRows[0];
-      const rest = pageRows.slice(1);
-      const body9 = mobN9.querySelector('#mobN9Body');
-      body9.innerHTML = `
-        <div class="mob-chip-row">
-          ${mChips9.map((c) => `<button type="button" class="mob-chip${state.n9.filter === c.id ? ' active' : ''}" data-m9-chip="${c.id}">${c.lbl}</button>`).join('')}
-        </div>
-        <div class="mob-result-meta">${filtered.length.toLocaleString('en-IN')} नोंदी · बाकी ${formatCompactINR(sBal)} · पृष्ठ ${state.n9.page}/${totalPages}</div>
-        ${feat ? (() => {
-          const fc = calcN9(feat);
-          const isPaid = fc.status === 'paid' || fc.balance <= 0;
-          const stLabel = fc.status === 'paid' ? '✓ भरले PAID' : fc.status === 'zero' ? 'शून्य ZERO' : 'बाकी DUE';
-          return `
-            <div class="mob-feat-card">
-              <div class="mob-feat-top">
-                <div class="mob-feat-owner">
-                  ${mobAvatarHtml(feat.ownerEn, feat.ownerMr, feat.propNo, true)}
-                  <div class="mob-row-text">
-                    <div class="mob-feat-name">${esc(feat.ownerMr || feat.ownerEn || 'अनामिक')}</div>
-                    <div class="mob-feat-sub">मालमत्ता ${esc(feat.propNo || '—')}</div>
-                  </div>
-                </div>
-                <div class="mob-feat-status">${stLabel}</div>
-              </div>
-              <div class="mob-feat-amount">${isPaid ? esc(formatINR(fc.totalCollection || fc.totalDemand)) : esc(formatINR(fc.balance))}</div>
-              <div class="mob-feat-actions">
-                ${A.canWrite() ? `<button type="button" class="mob-pill-btn mob-pill-dark" data-m9-collect="${esc(feat.id)}">वसुली Collect</button>` : ''}
-                <button type="button" class="mob-pill-btn mob-pill-white" data-m9-print="${esc(feat.propNo)}"${A.canWrite() ? '' : ' style="flex:1"'}>उतारा Print</button>
-              </div>
-            </div>
-          `;
-        })() : `<div class="mob-empty">कोणत्याही नोंदी सापडल्या नाहीत / No matching records.</div>`}
-        <div class="mob-card-list">
-          ${rest.map((r) => {
-            const rc = calcN9(r);
-            const isPaid = rc.status === 'paid';
-            return `
-              <button class="mob-row-card" type="button" data-m9-row="${esc(r.id)}" data-m9-prop="${esc(r.propNo)}">
-                <div class="mob-row-left">
-                  ${mobAvatarHtml(r.ownerEn, r.ownerMr, r.propNo)}
-                  <div class="mob-row-text">
-                    <div class="mob-row-name">${esc(r.ownerMr || r.ownerEn || 'अनामिक')}</div>
-                    <div class="mob-row-sub">मालमत्ता ${esc(r.propNo || '—')}</div>
-                  </div>
-                </div>
-                <div class="mob-row-amt${isPaid ? ' is-paid' : ''}">${isPaid ? '✓ भरले' : esc(formatINR(rc.balance))}</div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-        ${totalPages > 1 ? `
-          <div class="mob-pager">
-            <button type="button" class="mob-pager-btn" data-m9-page="${state.n9.page - 1}" ${state.n9.page <= 1 ? 'disabled' : ''}>‹ मागे</button>
-            <span class="mob-pager-info">${state.n9.page} / ${totalPages}</span>
-            <button type="button" class="mob-pager-btn" data-m9-page="${state.n9.page + 1}" ${state.n9.page >= totalPages ? 'disabled' : ''}>पुढे ›</button>
-          </div>
-        ` : ''}
-      `;
-      body9.querySelectorAll('[data-m9-chip]').forEach((b) => b.addEventListener('click', () => { state.n9.filter = b.dataset.m9Chip; state.n9.page = 1; renderNamuna9(); }));
-      body9.querySelectorAll('[data-m9-collect]').forEach((b) => b.addEventListener('click', () => openN9Modal(b.dataset.m9Collect, 'collect')));
-      body9.querySelectorAll('[data-m9-print]').forEach((b) => b.addEventListener('click', () => setView('extract', { extractProp: b.dataset.m9Print, extractMode: 'n9' })));
-      body9.querySelectorAll('[data-m9-row]').forEach((b) => b.addEventListener('click', () => {
-        if (A.canWrite()) openN9Modal(b.dataset.m9Row, 'collect');
-        else setView('extract', { extractProp: b.dataset.m9Prop, extractMode: 'n9' });
-      }));
-      body9.querySelectorAll('[data-m9-page]').forEach((b) => b.addEventListener('click', () => {
-        const p = Number(b.dataset.m9Page);
-        if (p >= 1 && p <= totalPages) { state.n9.page = p; renderNamuna9(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      }));
-    }
+    renderMobNamuna9(all, filtered, pageRows, totalPages, { collCnt, dupCnt, waterCnt, rebateCnt, aPaid, aPend, aFlag, aZero });
   }
 
   /* -------------------- Pagination -------------------- */
@@ -2556,10 +2594,6 @@
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => setView(btn.dataset.view));
     });
-    document.querySelectorAll('#mobileBottomNav [data-mob-view]').forEach((btn) => {
-      btn.addEventListener('click', () => setView(btn.dataset.mobView));
-    });
-    $('mobMoreBtn')?.addEventListener('click', openSidebar);
     document.querySelectorAll('[data-goto]').forEach((btn) => {
       btn.addEventListener('click', () => setView(btn.dataset.goto, { filter: btn.dataset.filter }));
     });
@@ -2898,7 +2932,64 @@
       if (e.target === $('modalOverlay')) closeModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('modalOverlay').hidden) closeModal();
+      if (e.key === 'Escape') {
+        if (!$('modalOverlay').hidden) closeModal();
+        else if ($('mobMoreSheet') && !$('mobMoreSheet').hidden) closeMobMoreSheet();
+      }
+    });
+
+    // Mobile Floating Dock & More Sheet Controls (Mockup A & B — NO Option C)
+    document.querySelectorAll('[data-mob-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.mobNav;
+        setView(target);
+      });
+    });
+    $('mobMoreBtn')?.addEventListener('click', openMobMoreSheet);
+    $('mobMoreCloseBtn')?.addEventListener('click', closeMobMoreSheet);
+    $('mobMoreBackdrop')?.addEventListener('click', closeMobMoreSheet);
+    $('mobMoreExportBtn')?.addEventListener('click', () => { closeMobMoreSheet(); openExportModal(); });
+    $('mobSignOutBtn')?.addEventListener('click', () => { closeMobMoreSheet(); $('signOutBtn')?.click(); });
+    $('mobThemeLightBtn')?.addEventListener('click', () => applyTheme('light'));
+    $('mobThemeDarkBtn')?.addEventListener('click', () => applyTheme('dark'));
+    $('mobSubBackBtn')?.addEventListener('click', () => setView('dashboard'));
+    $('mobSubSearchBtn')?.addEventListener('click', () => {
+      setView('namuna9');
+      setTimeout(() => $('mobSearchN9')?.focus(), 80);
+    });
+
+    $('mobSearchN8')?.addEventListener('input', debounce((e) => {
+      state.n8.search = e.target.value;
+      if ($('searchN8')) $('searchN8').value = e.target.value;
+      state.n8.page = 1;
+      state.selectedN8Id = null;
+      renderNamuna8();
+    }, 160));
+    $('mobClearSearchN8')?.addEventListener('click', () => {
+      state.n8.search = '';
+      if ($('searchN8')) $('searchN8').value = '';
+      if ($('mobSearchN8')) $('mobSearchN8').value = '';
+      state.n8.page = 1;
+      state.selectedN8Id = null;
+      renderNamuna8();
+      $('mobSearchN8')?.focus();
+    });
+
+    $('mobSearchN9')?.addEventListener('input', debounce((e) => {
+      state.n9.search = e.target.value;
+      if ($('searchN9')) $('searchN9').value = e.target.value;
+      state.n9.page = 1;
+      state.selectedN9Id = null;
+      renderNamuna9();
+    }, 160));
+    $('mobClearSearchN9')?.addEventListener('click', () => {
+      state.n9.search = '';
+      if ($('searchN9')) $('searchN9').value = '';
+      if ($('mobSearchN9')) $('mobSearchN9').value = '';
+      state.n9.page = 1;
+      state.selectedN9Id = null;
+      renderNamuna9();
+      $('mobSearchN9')?.focus();
     });
   }
 
@@ -2911,34 +3002,39 @@
     }
 
     const installBtn = $('installAppBtn');
+    const mobInstallBtn = $('mobInstallBtn');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
       if (installBtn && !isStandalone) installBtn.hidden = false;
+      if (mobInstallBtn && !isStandalone) mobInstallBtn.hidden = false;
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       if (installBtn) installBtn.hidden = true;
+      if (mobInstallBtn) mobInstallBtn.hidden = true;
       showToast('ॲप यशस्वीरित्या इन्स्टॉल झाले!', 'GP Loni WebAPK installed');
     });
 
-    if (installBtn) {
-      installBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) {
-          showToast('ब्राउझर मेनूमधून "Add to Home Screen" निवडा', 'Use browser menu → Install app / Add to Home Screen', 'warn');
-          return;
-        }
-        deferredInstallPrompt.prompt();
-        const res = await deferredInstallPrompt.userChoice;
-        if (res && res.outcome === 'accepted') {
-          deferredInstallPrompt = null;
-          installBtn.hidden = true;
-        }
-      });
-    }
+    const handleInstallClick = async () => {
+      if (!deferredInstallPrompt) {
+        showToast('ब्राउझर मेनूमधून "Add to Home Screen" निवडा', 'Use browser menu → Install app / Add to Home Screen', 'warn');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res && res.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.hidden = true;
+        if (mobInstallBtn) mobInstallBtn.hidden = true;
+      }
+    };
+
+    if (installBtn) installBtn.addEventListener('click', handleInstallClick);
+    if (mobInstallBtn) mobInstallBtn.addEventListener('click', () => { closeMobMoreSheet(); handleInstallClick(); });
   }
 
   /* -------------------- Login Screen & Session Boot -------------------- */
